@@ -7,28 +7,31 @@ export const VIGENCIA = '2 de diciembre de 2026';
 
 const pend = t => `<mark class="pend">[Pendiente: ${t}]</mark>`;
 
+// Datos del certificado de matrícula mercantil (Cámara de Comercio de Ibagué, expedido el 20/05/2025)
 export const EMPRESA = {
   nombre: 'Electrofuturo',
-  razon: pend('razón social'),
-  nit: pend('NIT'),
-  matricula: pend('número de matrícula mercantil'),
+  razon: 'Luz Estrella Acosta Pimiento', // persona natural, propietaria del establecimiento
+  nit: '38259012-1',
+  matricula: 'Persona natural n.º 349739 y establecimiento Electrofuturo n.º 349740, Cámara de Comercio de Ibagué',
   direccion: 'Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué, Tolima',
   correo: 'electrofuturo1hora@gmail.com',
-  telefono: '313 215 7690',
+  telefono: '313 255 4289', // WhatsApp principal (gerencia)
+  telefono2: '313 215 7690', // WhatsApp secundario; también atiende las solicitudes sobre datos personales
+  cartera: '321 915 8107',
   horario: 'lunes a viernes de 8 a.m. a 6 p.m. y sábados de 8 a.m. a 2 p.m.',
 };
 const E = EMPRESA;
 const SIC = '<a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio (www.sic.gov.co)</a>';
-const contacto = `WhatsApp ${E.telefono} ${pend('confirmar cuál es el WhatsApp principal')}, correo <a href="mailto:${E.correo}">${E.correo}</a> o en el local de ${E.direccion}, ${E.horario}`;
+const contacto = `WhatsApp ${E.telefono} o ${E.telefono2}, correo <a href="mailto:${E.correo}">${E.correo}</a> o en el local de ${E.direccion} (${E.horario})`;
 
 const empresaBloque = `<dl class="legal-datos">
   <dt>Nombre comercial</dt><dd>${E.nombre}</dd>
-  <dt>Razón social</dt><dd>${E.razon}</dd>
+  <dt>Titular</dt><dd>${E.razon} (persona natural)</dd>
   <dt>NIT</dt><dd>${E.nit}</dd>
   <dt>Matrícula mercantil</dt><dd>${E.matricula}</dd>
-  <dt>Domicilio</dt><dd>${E.direccion}</dd>
+  <dt>Dirección del local</dt><dd>${E.direccion} ${pend('confirmar que coincida con la dirección del establecimiento registrada en la Cámara de Comercio')}</dd>
   <dt>Correo</dt><dd><a href="mailto:${E.correo}">${E.correo}</a></dd>
-  <dt>WhatsApp</dt><dd>${E.telefono}</dd>
+  <dt>WhatsApp</dt><dd>${E.telefono} (principal) · ${E.telefono2}</dd>
   <dt>Horario</dt><dd>${E.horario[0].toUpperCase() + E.horario.slice(1)}</dd>
 </dl>`;
 
@@ -79,7 +82,7 @@ ${empresaBloque}
   <li><b>Consultas:</b> respondemos en máximo 10 días hábiles. Si no alcanzamos, te avisamos el motivo y respondemos en máximo 5 días hábiles más.</li>
   <li><b>Reclamos</b> (corrección, actualización, supresión o incumplimiento): respondemos en máximo 15 días hábiles. Si no alcanzamos, te avisamos el motivo y respondemos en máximo 8 días hábiles más. Si el reclamo está incompleto, te pedimos lo que falte dentro de los 5 días siguientes. Si pasan 2 meses sin respuesta tuya, se entiende que desististe.</li>
 </ul>
-<p>Área responsable de atender estas solicitudes: ${pend('nombre del cargo o área responsable')}.</p>
+<p>Área responsable de atender estas solicitudes: área comercial, WhatsApp ${E.telefono2}.</p>
 <h2>7. Con quién compartimos tus datos</h2>
 <p>No vendemos ni cedemos tus datos. Solo los compartimos con quien es necesario para cumplirte:</p>
 <ul>
@@ -101,7 +104,7 @@ ${empresaBloque}
 <h2>9. Datos en tu navegador</h2>
 <p>El sitio guarda en tu navegador tu pedido en curso y algunas preferencias. Lo explicamos en la <a href="/legal/cookies">política de cookies</a>.</p>
 <h2>10. Registro Nacional de Bases de Datos</h2>
-<p>${pend('confirmar si la empresa está obligada a inscribir sus bases de datos en el RNBD de la SIC; lo están las sociedades con activos totales superiores a 100.000 UVT')}</p>
+<p>Por ahora la empresa no está obligada a inscribir sus bases de datos en el Registro Nacional de Bases de Datos de la SIC, porque esa obligación aplica a sociedades y entidades con activos totales superiores a 100.000 UVT. Si eso cambia, las inscribiremos.</p>
 <h2>11. Vigencia y cambios</h2>
 <p>Esta política rige desde el ${VIGENCIA}. Si cambia algo importante, publicaremos la nueva versión en esta página con su fecha y te avisaremos por los medios de contacto que nos diste.</p>`
   },
@@ -111,7 +114,7 @@ ${empresaBloque}
     corto: 'Aviso de privacidad',
     desc: 'Resumen de quién trata tus datos personales en Electrofuturo, para qué los usa y cómo puedes consultarlos, corregirlos o pedir que se borren.',
     html: `
-<p><b>${E.nombre}</b> (${E.razon}, NIT ${E.nit}), con domicilio en ${E.direccion}, es responsable del tratamiento de los datos personales que nos das en este sitio, por WhatsApp, por correo o en el local.</p>
+<p><b>${E.nombre}</b>, establecimiento de ${E.razon} (NIT ${E.nit}), con local en ${E.direccion}, es responsable del tratamiento de los datos personales que nos das en este sitio, por WhatsApp, por correo o en el local.</p>
 <h2>Para qué usamos tus datos</h2>
 <p>Para atender tus cotizaciones y pedidos, despachar, facturar, gestionar garantías y servicio técnico, inscribirte en cursos, atender PQRS y, solo si lo autorizas, enviarte la lista de precios y promociones.</p>
 <h2>Tus derechos</h2>
@@ -133,7 +136,7 @@ ${empresaBloque}
 <p>Vendemos a talleres, tiendas, técnicos y distribuidores, y también a personas que compran para su propio uso. Los derechos de la Ley 1480 de 2011 (Estatuto del Consumidor) aplican a quien compra como destinatario final. Si compras para revender o como insumo de tu actividad, la relación se rige por las normas comerciales. Aun así, te damos la garantía descrita en la página de <a href="/legal/garantias">garantías</a>. ${pend('revisar con el abogado el tratamiento de compradores mayoristas')}</p>
 <h2>3. Productos, precios y disponibilidad</h2>
 <ul>
-  <li>Los precios están en pesos colombianos. ${pend('confirmar si los precios publicados incluyen IVA; la ley exige mostrar el precio total con impuestos')}</li>
+  <li>Los precios están en pesos colombianos y no incluyen IVA. Si tu compra lleva IVA, te lo indicamos por separado en la cotización, antes de pagar. ${pend('revisar con el contador y el abogado: el artículo 26 de la Ley 1480 exige mostrar al consumidor final el precio total con impuestos incluidos')}</li>
   <li>Las fotos son de referencia. Cada ficha indica la marca, el código y las especificaciones disponibles.</li>
   <li>Muchas referencias aparecen como "Consultar precio". El precio, la disponibilidad y el valor del envío se confirman por WhatsApp antes de pagar, y lo que acordemos ahí es lo que cobramos.</li>
   <li>Descuento por volumen: 5 % desde 5 unidades y 10 % desde 12 unidades del pedido completo.</li>
@@ -146,7 +149,7 @@ ${empresaBloque}
 </ol>
 <p>Puedes seguir tu pedido en <a href="/cuenta">Seguimiento de mi pedido</a>.</p>
 <h2>5. Pagos</h2>
-<p>Con clientes nuevos trabajamos con pago anticipado por transferencia. Con clientes que ya tienen historial de pedidos podemos acordar contra entrega o plazo, según el volumen. Medios de pago: Bre-B con llave o QR desde cualquier banco, y transferencia o QR a Bancolombia o Lulo Bank. No guardamos datos de tarjetas ni claves bancarias.</p>
+<p>Con clientes nuevos trabajamos con pago anticipado por transferencia. Con clientes que ya tienen historial de pedidos podemos acordar contra entrega o plazo, según el volumen. Medios de pago: Bre-B con llave desde cualquier banco, transferencia a la cuenta de ahorros de Bancolombia y Nequi. ${pend('confirmar si Lulo Bank sigue activo; el pedido del sitio todavía lo muestra')} Los datos de la cuenta te los damos en el pedido y por WhatsApp. Los pagos van siempre a nombre de ${E.razon}, titular de Electrofuturo: si alguien te pide pagar a otro nombre, no pagues y avísanos. Envía el comprobante por WhatsApp a gerencia (${E.telefono}) o cartera (${E.cartera}). No guardamos datos de tarjetas ni claves bancarias.</p>
 <h2>6. Envíos y entregas</h2>
 <p>Las condiciones están en la página de <a href="/legal/envios">envíos y entregas</a>.</p>
 <h2 id="retracto">7. Derecho de retracto</h2>
@@ -186,7 +189,11 @@ ${empresaBloque}
 <h2>Garantía legal</h2>
 <p>Todos los productos que vendemos tienen garantía legal: deben servir para lo que se venden, con la calidad y la idoneidad anunciadas (artículo 7 de la Ley 1480 de 2011). No tiene costo adicional.</p>
 <h2>Cuánto dura</h2>
-<p>El término de garantía de cada producto se indica en su ficha o en la factura. ${pend('término de garantía por categoría: pantallas, baterías, cargadores, audio, computación, herramientas')} Si no se indica un término, aplica el de un año para productos nuevos (artículo 8 de la Ley 1480 de 2011).</p>
+<ul>
+  <li><b>Productos certificados:</b> 1 año.</li>
+  <li><b>Demás productos:</b> 6 meses.</li>
+</ul>
+<p>El plazo empieza el día de la entrega. Si tienes dudas sobre si un producto es certificado, pregúntanos antes de comprar. ${pend('marcar en el catálogo cuáles productos son certificados')}</p>
 <h2>Qué hacemos antes de despachar</h2>
 <p>Las pantallas y baterías se prueban antes de despachar. Te recomendamos revisar el producto apenas lo recibas y antes de instalarlo.</p>
 <h2>Qué cubre</h2>
@@ -227,9 +234,9 @@ ${empresaBloque}
 <h2>Despacho</h2>
 <p>Despachamos el mismo día si el pedido entra y se confirma antes de las 3 p.m., de lunes a sábado. A las ciudades principales suele llegar en 1 o 2 días hábiles.</p>
 <h2>Envío gratis en el primer pedido</h2>
-<p>Al registrarte en la lista de precios se activa el envío gratis de tu primer pedido. ${pend('condiciones de la promoción: monto mínimo, ciudades, vigencia')}</p>
+<p>Al registrarte en la lista de precios, tu primer pedido tiene envío gratis si suma <b>$150.000 o más</b>. ${pend('confirmar si aplica a todas las ciudades y hasta qué fecha')}</p>
 <h2>Transportadoras</h2>
-<p>${pend('transportadoras con las que trabajan')} Te enviamos el número de guía por WhatsApp para que sigas el envío.</p>
+<p>Despachamos con Transprensa, Interrapidísimo, Coordinadora y Envía, según la ciudad de destino. Te enviamos el número de guía por WhatsApp para que sigas el envío.</p>
 <h2>Al recibir</h2>
 <p>Revisa que la caja llegue cerrada y en buen estado, y que el contenido corresponda a tu pedido. Si algo está mal, escríbenos ese mismo día con fotos.</p>
 <h2>Retracto y garantías</h2>

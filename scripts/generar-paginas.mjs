@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITIO = 'https://www.electrofuturo.co';
 const MARCA = 'Electrofuturo';
-const WA = '573132157690'; // [Pendiente: confirmar cuál es el WhatsApp principal]
+const WA = '573132554289'; // WhatsApp principal (gerencia); el secundario es 313 215 7690
 const HOY = new Date().toISOString().slice(0, 10);
 import { PAGINAS as LEGAL, BORRADOR, EMPRESA } from './legal.mjs';
 const VCSS = 2; // subir cuando cambie assets/css/paginas.css
@@ -126,7 +126,7 @@ function pie() {
     <div>
       <img src="/assets/img/marca/logo-footer.webp" alt="${MARCA}" width="800" height="100" class="pie-logo">
       <p>Distribución mayorista de accesorios, repuestos y computación desde Ibagué, con envíos a toda Colombia.</p>
-      <p>Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué, Tolima<br>WhatsApp: <a href="${waLink('Hola, quiero información sobre productos de Electrofuturo')}" target="_blank" rel="noopener">313 215 7690</a></p>
+      <p>Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué, Tolima<br>WhatsApp: <a href="${waLink('Hola, quiero información sobre productos de Electrofuturo')}" target="_blank" rel="noopener">313 255 4289</a></p>
     </div>
     <div>
       <h2>Categorías</h2>
@@ -149,7 +149,7 @@ function pie() {
       </ul>
     </div>
   </div>
-  <div class="cont pie-bajo">© ${new Date().getFullYear()} ${MARCA} · ${EMPRESA.razon} · NIT ${EMPRESA.nit}. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
+  <div class="cont pie-bajo">© ${new Date().getFullYear()} ${MARCA}, establecimiento de ${EMPRESA.razon} · NIT ${EMPRESA.nit}. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
 </footer>
 <script src="/assets/js/consentimiento.js?v=1" defer></script>
 <script src="/assets/js/medicion.js?v=1" defer></script>

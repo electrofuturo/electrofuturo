@@ -1018,7 +1018,7 @@ function enviarLead() {
     `*WhatsApp:* ${tel}`,
     `*Soy:* ${perfil}`,
     '',
-    'Quiero recibir la lista actualizada cada mes y el envío gratis de mi primer pedido.'
+    'Quiero recibir la lista actualizada cada mes y el envío gratis de mi primer pedido (desde $150.000).'
   ].join('\n');
   $('#lead-campos').style.display = 'none';
   $('#lead-ok').classList.add('visible');

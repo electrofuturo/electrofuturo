@@ -14,6 +14,7 @@
 --   ef_comisiones          vista: comisión por venta y su estado
 --   ef_informe_comisiones  informe por periodo
 --   ef_pagar_comisiones    marca comisiones aprobadas como pagadas
+--   ef_cuentas, ef_asignar_rol, ef_publicar_mayoristas, ef_registrar_venta: las usa admin.html
 -- Y restringe ep_store (datos del portal admin) a cuentas con rol admin.
 --
 -- Todo va en una transacción: si algo falla, no queda nada a medias.
@@ -267,6 +268,115 @@ begin
   return v_id;
 end $$;
 
+-- ---------- 6b. Funciones que usa el portal admin ----------
+-- Un SKU aparece una sola vez por venta (las líneas repetidas se agrupan).
+create unique index if not exists ux_ef_items_venta_sku on public.ef_venta_items (venta_id, sku);
+
+-- Cuentas con rol y su correo. auth.users solo se lee aquí, y solo un admin.
+create or replace function public.ef_cuentas()
+returns table (user_id uuid, correo text, rol text, nombre text, asesor_codigo text, ve_mayoristas boolean, activo boolean)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not ef_es_admin() then raise exception 'Solo un administrador puede ver las cuentas.' using errcode = '42501'; end if;
+  return query
+    select p.user_id, u.email::text, p.rol, p.nombre, a.codigo, p.ve_mayoristas, p.activo
+    from ef_perfiles p join auth.users u on u.id = p.user_id
+    left join ef_asesores a on a.id = p.asesor_id
+    order by p.rol, u.email;
+end $$;
+
+-- Da o cambia el rol de una cuenta ya creada en Supabase → Authentication → Invite user.
+create or replace function public.ef_asignar_rol(p_correo text, p_rol text, p_nombre text default null,
+                                                 p_asesor_codigo text default null, p_ve_mayoristas boolean default false,
+                                                 p_activo boolean default true)
+returns uuid
+language plpgsql security definer set search_path = public as $$
+declare v_user uuid; v_asesor bigint;
+begin
+  if not ef_es_admin() then raise exception 'Solo un administrador puede asignar roles.' using errcode = '42501'; end if;
+  if p_rol is null or p_rol not in ('admin','mayorista','asesor') then raise exception 'Rol no válido.'; end if;
+  select id into v_user from auth.users where lower(email) = lower(trim(p_correo));
+  if v_user is null then
+    raise exception 'No hay ninguna cuenta con el correo %. Créala primero en Supabase → Authentication → Invite user.', trim(p_correo);
+  end if;
+  if v_user = auth.uid() then raise exception 'Tu propia cuenta no se cambia desde aquí.'; end if;
+  if p_rol = 'asesor' then
+    select id into v_asesor from ef_asesores where codigo = upper(trim(coalesce(p_asesor_codigo, '')));
+    if v_asesor is null then raise exception 'Para el rol asesor elige un asesor que exista.'; end if;
+  end if;
+  insert into ef_perfiles (user_id, rol, nombre, asesor_id, ve_mayoristas, activo)
+  values (v_user, p_rol, nullif(trim(coalesce(p_nombre, '')), ''), v_asesor, p_rol = 'asesor' and coalesce(p_ve_mayoristas, false),
+          coalesce(p_activo, true))
+  on conflict (user_id) do update set rol = excluded.rol, nombre = excluded.nombre, asesor_id = excluded.asesor_id,
+                                      ve_mayoristas = excluded.ve_mayoristas, activo = excluded.activo;
+  return v_user;
+end $$;
+
+-- Reemplaza toda la lista de precios mayoristas: [{"sku": "EF-CC-001", "precio": 12000}, …]
+create or replace function public.ef_publicar_mayoristas(p_lista jsonb)
+returns integer
+language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  if not ef_es_admin() then raise exception 'Solo un administrador puede publicar precios.' using errcode = '42501'; end if;
+  if jsonb_typeof(p_lista) is distinct from 'array' or jsonb_array_length(p_lista) = 0 then
+    raise exception 'La lista de precios está vacía.';
+  end if;
+  delete from ef_precios_mayoristas where sku is not null;
+  insert into ef_precios_mayoristas (sku, precio)
+  select upper(trim(x->>'sku')), round((x->>'precio')::numeric) from jsonb_array_elements(p_lista) x;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- Crea o actualiza una venta del POS con su asesor. Si la comisión ya se pagó, no cambia nada.
+-- {"codigo","fecha","cliente_doc","cliente_nombre","asesor_codigo","origen","iva","envio","estado",
+--  "items":[{"sku","categoria","cantidad","devueltas","precio_neto"}]}
+create or replace function public.ef_registrar_venta(p jsonb)
+returns text
+language plpgsql security definer set search_path = public as $$
+declare v ef_ventas; v_asesor bigint; v_id bigint;
+begin
+  if not ef_es_admin() then raise exception 'Solo un administrador puede registrar ventas.' using errcode = '42501'; end if;
+  if coalesce(trim(p->>'codigo'), '') = '' then raise exception 'Falta el código de la venta.'; end if;
+  if coalesce(p->>'asesor_codigo', '') <> '' then
+    select id into v_asesor from ef_asesores where codigo = upper(trim(p->>'asesor_codigo'));
+    if v_asesor is null then raise exception 'No existe el asesor %.', p->>'asesor_codigo'; end if;
+  end if;
+  select * into v from ef_ventas where codigo = trim(p->>'codigo');
+  if v.pago_comision_id is not null then return 'pagada'; end if;
+  if v.id is null then
+    insert into ef_ventas (codigo, fecha, cliente_doc, cliente_nombre, asesor_id, origen_asesor, iva, envio, estado)
+    values (trim(p->>'codigo'), coalesce((p->>'fecha')::date, current_date), nullif(p->>'cliente_doc', ''), p->>'cliente_nombre',
+            v_asesor, case when v_asesor is null then null else coalesce(nullif(p->>'origen', ''), 'admin') end,
+            coalesce((p->>'iva')::numeric, 0), coalesce((p->>'envio')::numeric, 0), coalesce(nullif(p->>'estado', ''), 'pendiente'))
+    returning id into v_id;
+  else
+    v_id := v.id;
+    update ef_ventas set fecha = coalesce((p->>'fecha')::date, fecha), cliente_doc = nullif(p->>'cliente_doc', ''),
+           cliente_nombre = p->>'cliente_nombre', asesor_id = v_asesor,
+           origen_asesor = case when v_asesor is null then null
+                                when v_asesor is distinct from v.asesor_id then coalesce(nullif(p->>'origen', ''), 'admin')
+                                else origen_asesor end,
+           iva = coalesce((p->>'iva')::numeric, 0), envio = coalesce((p->>'envio')::numeric, 0),
+           estado = coalesce(nullif(p->>'estado', ''), 'pendiente')
+     where id = v_id;
+  end if;
+  -- Ítems: los que siguen conservan su % congelado; los nuevos toman el % de hoy.
+  create temp table if not exists ef_tmp_items (sku text, categoria text, cantidad int, devueltas int, precio_neto numeric) on commit drop;
+  delete from ef_tmp_items;
+  insert into ef_tmp_items
+  select upper(trim(e->>'sku')), max(e->>'categoria'), sum((e->>'cantidad')::int), sum(coalesce((e->>'devueltas')::int, 0)),
+         coalesce(round(sum((e->>'cantidad')::int * (e->>'precio_neto')::numeric) / nullif(sum((e->>'cantidad')::int), 0)), 0)
+  from jsonb_array_elements(coalesce(p->'items', '[]'::jsonb)) e group by 1;
+  delete from ef_venta_items i where i.venta_id = v_id and not exists (select 1 from ef_tmp_items x where x.sku = i.sku);
+  insert into ef_venta_items (venta_id, sku, categoria, cantidad, devueltas, precio_neto)
+  select v_id, sku, categoria, cantidad, devueltas, precio_neto from ef_tmp_items
+  on conflict (venta_id, sku) do update set categoria = excluded.categoria, cantidad = excluded.cantidad,
+                                           devueltas = excluded.devueltas, precio_neto = excluded.precio_neto;
+  return case when v.id is null then 'creada' else 'actualizada' end;
+end $$;
+
 -- ---------- 7. Reglas de acceso por fila ----------
 alter table public.ef_perfiles           enable row level security;
 alter table public.ef_precios_mayoristas enable row level security;
@@ -322,10 +432,14 @@ grant usage on sequence public.ef_asesor_seq to authenticated;
 
 revoke all on function public.ef_rol(), public.ef_es_admin(), public.ef_mi_asesor(), public.ef_ve_mayoristas(),
               public.ef_pct_para(bigint, text), public.ef_informe_comisiones(date, date),
-              public.ef_pagar_comisiones(bigint, date, text, date, text) from public, anon;
+              public.ef_pagar_comisiones(bigint, date, text, date, text), public.ef_cuentas(),
+              public.ef_asignar_rol(text, text, text, text, boolean, boolean), public.ef_publicar_mayoristas(jsonb),
+              public.ef_registrar_venta(jsonb) from public, anon;
 grant execute on function public.ef_rol(), public.ef_es_admin(), public.ef_mi_asesor(), public.ef_ve_mayoristas(),
               public.ef_pct_para(bigint, text), public.ef_informe_comisiones(date, date),
-              public.ef_pagar_comisiones(bigint, date, text, date, text) to authenticated;
+              public.ef_pagar_comisiones(bigint, date, text, date, text), public.ef_cuentas(),
+              public.ef_asignar_rol(text, text, text, text, boolean, boolean), public.ef_publicar_mayoristas(jsonb),
+              public.ef_registrar_venta(jsonb) to authenticated;
 
 -- ---------- 8. Administradores ----------
 -- [Pendiente] Escribe los correos de las cuentas que hoy entran a la nube del portal admin.

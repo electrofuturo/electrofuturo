@@ -172,3 +172,41 @@ mark.pend{background:#FFF3B0;color:#5C4A00;padding:0 3px;border-radius:4px}
 }
 .cat-guia{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:18px 22px;margin-bottom:8px}
 .cat-guia p{margin:0 0 8px;max-width:75ch}
+/* Portal de mayoristas */
+.may{padding:28px 0 56px}
+.may-caja{max-width:460px;margin:24px auto;background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:26px 24px;box-shadow:var(--sombra)}
+.may-caja h1{font-size:1.6rem;margin:0 0 8px}
+.may-form{display:grid;gap:14px;margin:18px 0 6px}
+.may-form .btn,.may-pedido .btn,.may-barra .btn,.may-caja .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+.may-barra .btn-sec,.may-caja .btn-sec,.may-agregar{border:1px solid var(--linea)}
+.may-nota{color:var(--suave);font-size:.9rem}
+.may-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:10px 14px}
+.may-etiqueta{display:inline-block;background:var(--grad);color:#fff;font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:999px;margin-right:10px}
+.may-cuenta{color:var(--suave);font-size:.9rem;overflow-wrap:anywhere}
+.may-titulo{font-size:clamp(1.5rem,3vw,2rem);margin:22px 0 12px}
+.may-filtros{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:8px}
+.may-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.may-tarj>div{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:14px}
+.may-tarj .tarj-precio small{color:var(--suave);font-weight:500}
+.may-consultar,.may-agotado{font-size:.9rem;color:var(--suave);font-weight:600}
+.may-agregar{margin-top:10px;min-height:42px;cursor:pointer;font:inherit;font-weight:600}
+.may-pedido{position:sticky;top:16px;background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:18px;display:grid;gap:12px}
+.may-pedido h2{margin:0;font-size:1.15rem}
+.may-items{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:46vh;overflow:auto}
+.may-items li{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:.9rem}
+.may-items li span{display:block;color:var(--suave);font-size:.8rem}
+.may-cant{display:flex;align-items:center;gap:6px;flex:none}
+.may-cant button{width:44px;height:44px;border-radius:50%;border:1px solid var(--linea);background:#fff;font:inherit;font-size:1.1rem;cursor:pointer}
+.may-total{margin:0;font-weight:700;color:var(--oscuro)}
+.may-pedido .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.may-ir{display:none}
+@media (max-width:900px){
+  .may-cuerpo{grid-template-columns:minmax(0,1fr)}
+  .may-pedido{position:static;scroll-margin-top:16px}
+  .may-ir:not([hidden]){display:flex;position:fixed;left:16px;right:16px;bottom:16px;z-index:20}
+  .may{padding-bottom:96px}
+}
+@media (max-width:600px){
+  .may-filtros{grid-template-columns:1fr}
+  .may-caja{padding:22px 16px}
+}

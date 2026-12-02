@@ -1,9 +1,9 @@
 # Fase 4B: portal de mayoristas y asesores con comisión
 
-Estado: diseño y SQL listos y probados en local. **No se ha creado nada en Supabase.**
+Estado: SQL, pantallas del admin, tienda y página `/mayoristas` listos y probados en local con un Supabase simulado. **No se ha creado nada en Supabase.** Las pantallas funcionan cuando corras el SQL (sección 3).
 
 - SQL: [`supabase/fase-4b-portal.sql`](../../supabase/fase-4b-portal.sql)
-- Prueba: [`scripts/probar-portal-sql.mjs`](../../scripts/probar-portal-sql.mjs) (13 escenarios con los criterios de aceptación de la fase)
+- Prueba: [`scripts/probar-portal-sql.mjs`](../../scripts/probar-portal-sql.mjs) (16 escenarios con los criterios de aceptación de la fase)
 
 ## 1. Lo que ya existe
 
@@ -99,25 +99,49 @@ npm i @electric-sql/pglite   (en una carpeta fuera del proyecto)
 node scripts/probar-portal-sql.mjs <esa carpeta>/node_modules/@electric-sql/pglite/dist/index.js
 ```
 
-## 4. Lo que falta construir (siguiente paso, después de correr el SQL)
+## 4. Lo que se construyó
 
-1. **`/mayoristas`** (`noindex`, fuera del sitemap):
-   - inicio de sesión;
-   - etiqueta fija "Precios mayoristas" y botón para cerrar sesión;
-   - catálogo, fichas, carrito y pedido por WhatsApp con el precio mayorista, o "Consultar precio".
-2. **Tienda:**
-   - guardar `?asesor=AS-014` durante 30 días;
-   - campo "Código de asesor" en el carrito;
-   - "Asesor: AS-014" en el mensaje de WhatsApp.
-3. **`admin.html`:**
-   - asesores (crear, editar, activar y desactivar);
-   - perfiles de mayoristas y asesores;
-   - publicar `price2` en `ef_precios_mayoristas`;
-   - registrar en `ef_ventas` cada venta del POS con su asesor;
-   - informe de comisiones con exportación a CSV;
-   - botón para pagar comisiones con fecha y soporte;
-   - quitar el informe actual que recalcula con el % de hoy.
-4. **Portal del asesor** (opcional): sus ventas, clientes y comisiones, con su enlace y su código.
-5. **Legal:**
+### Portal admin: menú «Asesores y Comisiones» (solo Gerencia)
+
+Necesita la sesión de nube del admin con una cuenta de rol `admin`. Pestañas:
+
+| Pestaña | Qué hace |
+|---|---|
+| Asesores | Crear, editar, activar y desactivar asesores. Código automático (`AS-001`), % general y % por categoría del inventario. Botón para copiar el enlace `https://www.electrofuturo.co/?asesor=AS-001`. |
+| Cuentas | Dar o quitar acceso a una cuenta ya invitada en Supabase: mayorista, asesor (con o sin permiso de ver precios mayoristas) o administrador. Tu propia cuenta no se cambia desde aquí. |
+| Precios mayoristas | Elige la lista de precios del inventario (por defecto la que se llama «Precio mayorista») y la publica. Reemplaza toda la lista anterior. Los productos sin precio salen como «Consultar precio». |
+| Ventas con asesor | Facturas de los últimos 90 días. Eliges el asesor y el origen (enlace, código en el pedido, cliente fijo o asignado aquí) y la venta se registra en la nube con el % de ese día. «Enviar cambios» manda anulaciones, devoluciones y pagos de crédito. Una venta con comisión pagada queda bloqueada. |
+| Comisiones | Informe por periodo, por asesor y por venta. Descarga en CSV. Botón «Pagar» que pide fecha y soporte. |
+
+El informe viejo «Comisiones» (vendedores internos y servicios) sigue igual. Ese sí recalcula con el % de hoy; para asesores externos usa el nuevo.
+
+Cálculo de la base de cada ítem: precio de venta × (total ÷ subtotal, para repartir el descuento) ÷ (1 + IVA del producto). El envío no entra.
+
+### Tienda
+
+- `?asesor=AS-014` en cualquier enlace queda guardado 30 días en el navegador (`ef_asesor`, agregado a la política de cookies).
+- Campo opcional «Código de asesor» en el pedido, ya lleno si llegó por enlace. Acepta `as014`, `AS-014`, etc.
+- El mensaje de WhatsApp lleva «Asesor: AS-014 (enlace)» o «(código escrito)». Solo el código: la tienda no consulta datos de asesores.
+
+### Página `/mayoristas`
+
+- Inicio de sesión con la cuenta de Supabase. Sesión de máximo 12 horas (`ef_mayorista_sesion`). Tras 5 intentos fallidos espera 30 segundos o más; el límite real lo pone Supabase (Authentication → Rate Limits).
+- Solo entra quien la base deja ver precios mayoristas (`ef_ve_mayoristas()`): mayorista, admin o asesor autorizado. Los demás ven «Tu cuenta no tiene acceso».
+- Catálogo del portal admin (`public/catalog`, códigos `ACC-001`…), con la etiqueta fija «Precios mayoristas», buscador, categorías, pedido y envío por WhatsApp al número de pedidos de `config.js`.
+- `noindex`, fuera del sitemap, bloqueada en `robots.txt` y con `X-Robots-Tag`.
+
+**Ojo:** los códigos del inventario del admin (`ACC-001`) no son los SKU de la tienda pública (`EF-CC-001`). La página de mayoristas usa los del admin, que son los mismos con los que se publican los precios.
+
+### Cómo se probó
+
+- `scripts/probar-portal-sql.mjs`: 16 escenarios, incluidos roles, publicación de precios y registro de ventas.
+- En el navegador, contra un Supabase simulado en local con el SQL real: crear y editar asesores, dar acceso, publicar precios, asignar ventas, informe, pago, CSV, bloqueo después del pago, enlace y campo de asesor en la tienda, y `/mayoristas` en escritorio y celular. No se tocó el proyecto real.
+
+## 5. Lo que falta
+
+1. Correr el SQL (sección 3) y crear las cuentas.
+2. **Legal:**
    - agregar asesores y clientes mayoristas a la política de tratamiento de datos;
    - `[Pendiente: contrato con los asesores (comisión, independencia, pagos), redactado por el abogado]`.
+3. Portal del asesor (opcional): que cada asesor vea sus ventas y comisiones. La base ya lo permite.
+4. Clientes con asesor fijo (`ef_clientes_asesor`): la base los aplica solos, pero todavía no hay pantalla para cargarlos.

@@ -555,9 +555,34 @@ function validarDatos() {
     toast('Revisa el correo, parece incompleto');
     return false;
   }
-  if (!ok) toast('Completa los campos marcados');
+  if (!ok) { toast('Completa los campos marcados'); return false; }
+  return validarAsesor();
+}
+/* Asesor comercial: el enlace ?asesor=AS-014 queda guardado 30 días en este navegador.
+   Solo el código viaja en el pedido; la tienda no consulta datos de asesores. */
+const ASESOR_RE = /^AS-\d{3,5}$/;
+const asesorNorm = v => { const c = String(v || '').trim().toUpperCase().replace(/^AS-?/, 'AS-'); return ASESOR_RE.test(c) ? c : ''; };
+function asesorGuardado() {
+  try {
+    const a = JSON.parse(localStorage.getItem('ef_asesor') || 'null');
+    if (a && a.hasta > Date.now() && ASESOR_RE.test(a.c)) return a.c;
+    localStorage.removeItem('ef_asesor');
+  } catch (e) { }
+  return '';
+}
+try {
+  const q = asesorNorm(new URLSearchParams(location.search).get('asesor'));
+  if (q) localStorage.setItem('ef_asesor', JSON.stringify({ c: q, hasta: Date.now() + 30 * 864e5 }));
+} catch (e) { }
+function validarAsesor() {
+  const el = $('#c-asesor'); if (!el) return true;
+  const v = el.value.trim(), ok = !v || !!asesorNorm(v);
+  el.closest('.campo').classList.toggle('error', !ok);
+  if (ok && v) el.value = asesorNorm(v);
+  else if (!ok) toast('El código de asesor se escribe así: AS-014');
   return ok;
 }
+const asesorPedido = () => { const c = asesorNorm($('#c-asesor')?.value); return c ? { codigo: c, origen: c === asesorGuardado() ? 'enlace' : 'manual' } : null; };
 /* ---------- Paso 3: pago ---------- */
 function referenciaNueva() {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // sin caracteres confundibles
@@ -615,6 +640,7 @@ function registrarPedido(correo) {
     pagado: true,
     estado: 'confirmado',
     origen: 'web',
+    asesor: asesorPedido(),
     consentimiento: window.EF_consentimiento ? window.EF_consentimiento() : null
   };
   if (typeof Datos !== 'undefined') {
@@ -676,6 +702,7 @@ function enviarWhatsApp() {
     `*Entrega:* ${entregaTxt}`,
     `*Pago:* ${CHK.pago}`,
     notas ? `*Notas:* ${notas}` : '',
+    asesorPedido() ? `*Asesor:* ${asesorPedido().codigo} (${asesorPedido().origen === 'enlace' ? 'enlace' : 'código escrito'})` : '',
     '',
     '*Productos*',
     lineas.join('\n'),
@@ -776,6 +803,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     pintarCatalogo();
     pintarPedido();
     irPaso(1);
+    const ca = $('#c-asesor'); if (ca && !ca.value) ca.value = asesorGuardado();
   } catch (e) { console.error('Arranque:', e); }
   // Aparición al hacer scroll
   const io = new IntersectionObserver(es => es.forEach(e => {

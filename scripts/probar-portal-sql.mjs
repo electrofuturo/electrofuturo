@@ -70,8 +70,8 @@ const ids = await como('admin', async () => {
     const v = await uno(`insert into ef_ventas (codigo, asesor_id, origen_asesor, cliente_doc, iva, envio)
                          values ($1, $2, $3, $4, 22800, 15000) returning id, asesor_id, origen_asesor`,
       [codigo, extra.asesor ?? null, extra.origen ?? null, extra.cliente ?? null]);
-    for (const [cat, cant, precio] of items)
-      await db.query(`insert into ef_venta_items (venta_id, sku, categoria, cantidad, precio_neto) values ($1, 'EF-CC-001', $2, $3, $4)`, [v.id, cat, cant, precio]);
+    for (const [k, [cat, cant, precio]] of items.entries())
+      await db.query(`insert into ef_venta_items (venta_id, sku, categoria, cantidad, precio_neto) values ($1, $2, $3, $4, $5)`, [v.id, 'EF-T-00' + k, cat, cant, precio]);
     return v;
   };
   const V1 = await venta('V1', { asesor: A.id, origen: 'enlace' }, [['Cargadores', 2, 10000], ['Celulares', 1, 100000]]);
@@ -169,4 +169,59 @@ await como('aseA', async () => assert.equal((await filas(`select * from ef_preci
 await como('admin', () => db.query(`update ef_perfiles set activo = false where user_id = $1`, [U.aseB]));
 await como('aseB', async () => assert.equal((await filas(`select * from ef_ventas`)).length, 0));
 
-console.log('Fase 4B: SQL probado, 13 escenarios OK');
+// 14. Cuentas y roles desde el admin: solo con correos que ya existen, nunca la propia cuenta.
+await db.exec(`insert into auth.users values ('00000000-0000-0000-0000-00000000000f', 'Nuevo@Prueba.test')`);
+await como('admin', async () => {
+  await db.query(`select ef_asignar_rol('nuevo@prueba.test', 'mayorista', 'Distribuidora X')`);
+  await assert.rejects(db.query(`select ef_asignar_rol('nadie@prueba.test', 'mayorista')`), /Invite user/);
+  await assert.rejects(db.query(`select ef_asignar_rol('admin@prueba.test', 'mayorista')`), /propia cuenta/);
+  await assert.rejects(db.query(`select ef_asignar_rol('nuevo@prueba.test', 'asesor')`), /asesor que exista/);
+  await assert.rejects(db.query(`select ef_asignar_rol('nuevo@prueba.test', 'jefe')`), /Rol no válido/);
+  const cu = await filas(`select * from ef_cuentas()`);
+  assert.equal(cu.find(r => r.correo === 'Nuevo@Prueba.test').rol, 'mayorista');
+  await db.query(`select ef_asignar_rol('nuevo@prueba.test', 'asesor', null, 'as-002', true)`);
+  const r = await uno(`select rol, asesor_id, ve_mayoristas from ef_perfiles where user_id = '00000000-0000-0000-0000-00000000000f'`);
+  assert.deepEqual([r.rol, Number(r.asesor_id), r.ve_mayoristas], ['asesor', Number(ids.B), true]);
+});
+await como('aseA', async () => {
+  await assert.rejects(db.query(`select * from ef_cuentas()`), denegado);
+  await assert.rejects(db.query(`select ef_asignar_rol('a@prueba.test', 'admin')`), denegado);
+});
+await como('anon', () => assert.rejects(db.query(`select * from ef_cuentas()`), /permission denied/));
+
+// 15. Publicar precios mayoristas reemplaza la lista; si un dato está mal, no cambia nada.
+await como('admin', async () => {
+  assert.equal((await uno(`select ef_publicar_mayoristas($1) as n`, [JSON.stringify([{ sku: 'ef-a-001', precio: 1000.4 }, { sku: 'EF-B-002', precio: 2500 }])])).n, 2);
+  assert.deepEqual((await filas(`select sku, precio from ef_precios_mayoristas order by sku`)).map(r => [r.sku, Number(r.precio)]), [['EF-A-001', 1000], ['EF-B-002', 2500]]);
+  await assert.rejects(db.query(`select ef_publicar_mayoristas($1)`, [JSON.stringify([{ sku: 'EF-C-003', precio: 0 }])]), /check/);
+  assert.equal((await filas(`select * from ef_precios_mayoristas`)).length, 2);
+  await assert.rejects(db.query(`select ef_publicar_mayoristas('[]')`), /vacía/);
+});
+await como('mayo', async () => {
+  assert.equal((await filas(`select * from ef_precios_mayoristas`)).length, 2);
+  await assert.rejects(db.query(`select ef_publicar_mayoristas($1)`, [JSON.stringify([{ sku: 'EF-X-001', precio: 1 }])]), denegado);
+});
+
+// 16. Registrar ventas del POS: agrupa líneas, congela el %, respeta la comisión pagada.
+await como('admin', async () => {
+  const reg = (v) => uno(`select ef_registrar_venta($1) as r`, [JSON.stringify(v)]).then(x => x.r);
+  const base = { codigo: 'FE-10', fecha: '2026-12-01', cliente_doc: '', cliente_nombre: 'Cliente', asesor_codigo: 'AS-002', origen: 'enlace', iva: 1900, estado: 'pendiente',
+    items: [{ sku: 'EF-A-001', categoria: 'Cargadores', cantidad: 1, precio_neto: 10000 }, { sku: 'ef-a-001', categoria: 'Cargadores', cantidad: 1, precio_neto: 20000 }] };
+  assert.equal(await reg(base), 'creada');
+  const cm = async () => uno(`select base, comision, estado_comision from ef_comisiones where codigo = 'FE-10'`);
+  let k = await cm(); assert.deepEqual([Number(k.base), Number(k.comision)], [30000, 1500]); // 5 % de 30.000
+  assert.equal((await uno(`select origen_asesor from ef_ventas where codigo = 'FE-10'`)).origen_asesor, 'enlace');
+  await db.query(`update ef_asesores set pct = 20 where id = $1`, [ids.B]);
+  assert.equal(await reg({ ...base, estado: 'pagada', items: [{ ...base.items[0], cantidad: 2, devueltas: 1, precio_neto: 15000 }] }), 'actualizada');
+  k = await cm(); assert.deepEqual([Number(k.base), Number(k.comision), k.estado_comision], [15000, 750, 'aprobada']); // sigue en 5 %
+  await reg({ ...base, items: [...base.items, { sku: 'EF-B-002', categoria: 'Audio', cantidad: 1, precio_neto: 10000 }] });
+  k = await cm(); assert.equal(Number(k.comision), 1500 + 2000); // el ítem nuevo toma el 20 % de hoy
+  assert.equal(await reg({ ...base, asesor_codigo: '' }), 'actualizada');
+  assert.equal(await uno(`select count(*)::int n from ef_comisiones where codigo = 'FE-10'`).then(x => x.n), 0);
+  await assert.rejects(reg({ ...base, asesor_codigo: 'AS-999' }), /No existe el asesor/);
+  assert.equal(await reg({ codigo: 'V1', asesor_codigo: 'AS-002', estado: 'anulada', items: [] }), 'pagada');
+  assert.equal((await comision(ids.V1)).estado_comision, 'pagada');
+});
+await como('aseA', () => assert.rejects(db.query(`select ef_registrar_venta('{"codigo":"X"}')`), denegado));
+
+console.log('Fase 4B: SQL probado, 16 escenarios OK');

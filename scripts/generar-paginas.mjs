@@ -12,7 +12,7 @@ const MARCA = 'Electrofuturo';
 const WA = '573132554289'; // WhatsApp principal (gerencia); el secundario es 313 215 7690
 const HOY = new Date().toISOString().slice(0, 10);
 import { PAGINAS as LEGAL, BORRADOR, EMPRESA } from './legal.mjs';
-const VCSS = 2; // subir cuando cambie assets/css/paginas.css
+const VCSS = 3; // subir cuando cambie assets/css/paginas.css
 
 // ---------- datos ----------
 const ctx = { window: {} };
@@ -302,6 +302,54 @@ fs.writeFileSync(path.join(RAIZ, '404.html'), cabeza({ titulo: `Página no encon
   <div class="ficha-cta"><a class="btn btn-prim" href="/#catalogo">Ir al catálogo</a><a class="btn btn-sec" href="${waLink('Hola, estoy buscando un producto en la web de Electrofuturo')}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>
 </section>
 <section class="cont"><ul class="rejilla rejilla-cat">${CATS.map(c => `<li class="tarj"><a href="${urlCat(c)}"><span class="tarj-nombre">${esc(c)}</span><span class="tarj-precio">${PRODUCTOS.filter(p => p.categoria === c).length} referencias</span></a></li>`).join('')}</ul></section>
+` + pie());
+
+// Portal de mayoristas: privado (noindex, fuera del sitemap). Los precios llegan solo con sesión, desde Supabase.
+fs.writeFileSync(path.join(RAIZ, 'mayoristas.html'), cabeza({ titulo: `Portal de mayoristas | ${MARCA}`, desc: 'Acceso para clientes mayoristas de Electrofuturo.', canon: '/mayoristas', noindex: true }) + `
+<section class="cont may" aria-live="polite">
+  <div id="may-entrar" class="may-caja" hidden>
+    <h1>Portal de mayoristas</h1>
+    <p>Entra con la cuenta que te dio Electrofuturo para ver los precios mayoristas y hacer tu pedido.</p>
+    <form id="may-form" class="may-form" novalidate>
+      <div class="campo"><label for="may-correo">Correo</label><input id="may-correo" type="email" autocomplete="username" required maxlength="120"></div>
+      <div class="campo"><label for="may-clave">Contraseña</label><input id="may-clave" type="password" autocomplete="current-password" required maxlength="72"></div>
+      <p id="may-error" class="pqrs-error" role="alert"></p>
+      <button class="btn btn-prim" type="submit">Entrar</button>
+    </form>
+    <p class="may-nota">¿No tienes cuenta o olvidaste la contraseña? <a href="${waLink('Hola, soy cliente mayorista y necesito acceso al portal de Electrofuturo')}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>
+  </div>
+  <div id="may-cargando" class="may-caja"><p>Cargando…</p></div>
+  <div id="may-sin" class="may-caja" hidden>
+    <h1>Tu cuenta no tiene acceso de mayorista</h1>
+    <p>Si eres cliente mayorista, escríbenos y activamos tu cuenta.</p>
+    <div class="pqrs-acciones"><a class="btn btn-prim" href="${waLink('Hola, mi cuenta no tiene acceso al portal de mayoristas de Electrofuturo')}" target="_blank" rel="noopener">Escribir por WhatsApp</a><button class="btn btn-sec" type="button" data-may-salir>Cerrar sesión</button></div>
+  </div>
+  <div id="may-portal" hidden>
+    <div class="may-barra">
+      <div><span class="may-etiqueta">Precios mayoristas</span><span id="may-cuenta" class="may-cuenta"></span></div>
+      <button class="btn btn-sec" type="button" data-may-salir>Cerrar sesión</button>
+    </div>
+    <h1 class="may-titulo">Catálogo mayorista</h1>
+    <div class="may-filtros">
+      <div class="campo"><label for="may-buscar">Buscar</label><input id="may-buscar" type="search" placeholder="Nombre o código" autocomplete="off"></div>
+      <div class="campo"><label for="may-cat">Categoría</label><select id="may-cat"><option value="">Todas</option></select></div>
+    </div>
+    <div class="may-cuerpo">
+      <div><p id="may-conteo" class="may-nota"></p><ul id="may-lista" class="rejilla may-rejilla"></ul></div>
+      <aside class="may-pedido" aria-labelledby="may-pedido-t">
+        <h2 id="may-pedido-t">Tu pedido</h2>
+        <ul id="may-items" class="may-items"></ul>
+        <p id="may-total" class="may-total"></p>
+        <div class="campo"><label for="may-notas">Notas (opcional)</label><textarea id="may-notas" rows="2" maxlength="400"></textarea></div>
+        <button id="may-enviar" class="btn btn-prim" type="button" disabled>Pedir por WhatsApp</button>
+        <p class="may-nota">Los precios se confirman por WhatsApp según disponibilidad. Precios en pesos colombianos.</p>
+      </aside>
+    </div>
+    <a id="may-ir" class="btn btn-prim may-ir" href="#may-pedido-t" hidden></a>
+  </div>
+</section>
+<script src="/assets/js/config.js?v=1" defer></script>
+<script src="/assets/js/mayoristas.js?v=1" defer></script>
 ` + pie());
 
 // Redirecciones 301: si un producto cambia de URL (por ejemplo, al editar su nombre), la vieja apunta a la nueva

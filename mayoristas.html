@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal de mayoristas | Electrofuturo</title>
+<meta name="description" content="Acceso para clientes mayoristas de Electrofuturo.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#0A0F13">
+<meta property="og:site_name" content="Electrofuturo">
+<meta property="og:title" content="Portal de mayoristas | Electrofuturo">
+<meta property="og:description" content="Acceso para clientes mayoristas de Electrofuturo.">
+<meta property="og:url" content="https://www.electrofuturo.co/mayoristas">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:image" content="https://www.electrofuturo.co/assets/img/marca/og-electrofuturo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/paginas.css?v=3">
+
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cab">
+  <div class="cont cab-in">
+    <a class="cab-logo" href="/" aria-label="Electrofuturo, inicio"><img src="/assets/img/marca/logo-nav.webp" alt="Electrofuturo" width="800" height="100"></a>
+    <nav class="cab-nav" aria-label="Principal">
+      <a href="/#catalogo">Catálogo</a>
+      <a href="/#cotizador">Cotizar</a>
+      <a class="btn-wa" href="https://wa.me/573132554289?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20productos%20de%20Electrofuturo" target="_blank" rel="noopener">WhatsApp</a>
+    </nav>
+  </div>
+</header>
+<main id="contenido">
+<section class="cont may" aria-live="polite">
+  <div id="may-entrar" class="may-caja" hidden>
+    <h1>Portal de mayoristas</h1>
+    <p>Entra con la cuenta que te dio Electrofuturo para ver los precios mayoristas y hacer tu pedido.</p>
+    <form id="may-form" class="may-form" novalidate>
+      <div class="campo"><label for="may-correo">Correo</label><input id="may-correo" type="email" autocomplete="username" required maxlength="120"></div>
+      <div class="campo"><label for="may-clave">Contraseña</label><input id="may-clave" type="password" autocomplete="current-password" required maxlength="72"></div>
+      <p id="may-error" class="pqrs-error" role="alert"></p>
+      <button class="btn btn-prim" type="submit">Entrar</button>
+    </form>
+    <p class="may-nota">¿No tienes cuenta o olvidaste la contraseña? <a href="https://wa.me/573132554289?text=Hola%2C%20soy%20cliente%20mayorista%20y%20necesito%20acceso%20al%20portal%20de%20Electrofuturo" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>.</p>
+  </div>
+  <div id="may-cargando" class="may-caja"><p>Cargando…</p></div>
+  <div id="may-sin" class="may-caja" hidden>
+    <h1>Tu cuenta no tiene acceso de mayorista</h1>
+    <p>Si eres cliente mayorista, escríbenos y activamos tu cuenta.</p>
+    <div class="pqrs-acciones"><a class="btn btn-prim" href="https://wa.me/573132554289?text=Hola%2C%20mi%20cuenta%20no%20tiene%20acceso%20al%20portal%20de%20mayoristas%20de%20Electrofuturo" target="_blank" rel="noopener">Escribir por WhatsApp</a><button class="btn btn-sec" type="button" data-may-salir>Cerrar sesión</button></div>
+  </div>
+  <div id="may-portal" hidden>
+    <div class="may-barra">
+      <div><span class="may-etiqueta">Precios mayoristas</span><span id="may-cuenta" class="may-cuenta"></span></div>
+      <button class="btn btn-sec" type="button" data-may-salir>Cerrar sesión</button>
+    </div>
+    <h1 class="may-titulo">Catálogo mayorista</h1>
+    <div class="may-filtros">
+      <div class="campo"><label for="may-buscar">Buscar</label><input id="may-buscar" type="search" placeholder="Nombre o código" autocomplete="off"></div>
+      <div class="campo"><label for="may-cat">Categoría</label><select id="may-cat"><option value="">Todas</option></select></div>
+    </div>
+    <div class="may-cuerpo">
+      <div><p id="may-conteo" class="may-nota"></p><ul id="may-lista" class="rejilla may-rejilla"></ul></div>
+      <aside class="may-pedido" aria-labelledby="may-pedido-t">
+        <h2 id="may-pedido-t">Tu pedido</h2>
+        <ul id="may-items" class="may-items"></ul>
+        <p id="may-total" class="may-total"></p>
+        <div class="campo"><label for="may-notas">Notas (opcional)</label><textarea id="may-notas" rows="2" maxlength="400"></textarea></div>
+        <button id="may-enviar" class="btn btn-prim" type="button" disabled>Pedir por WhatsApp</button>
+        <p class="may-nota">Los precios se confirman por WhatsApp según disponibilidad. Precios en pesos colombianos.</p>
+      </aside>
+    </div>
+    <a id="may-ir" class="btn btn-prim may-ir" href="#may-pedido-t" hidden></a>
+  </div>
+</section>
+<script src="/assets/js/config.js?v=1" defer></script>
+<script src="/assets/js/mayoristas.js?v=1" defer></script>
+</main>
+<footer class="pie">
+  <div class="cont pie-grid">
+    <div>
+      <img src="/assets/img/marca/logo-footer.webp" alt="Electrofuturo" width="800" height="100" class="pie-logo">
+      <p>Distribución mayorista de accesorios, repuestos y computación desde Ibagué, con envíos a toda Colombia.</p>
+      <p>Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué, Tolima<br>WhatsApp: <a href="https://wa.me/573132554289?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20productos%20de%20Electrofuturo" target="_blank" rel="noopener">313 255 4289</a></p>
+    </div>
+    <div>
+      <h2>Categorías</h2>
+      <ul><li><a href="/categoria/cargadores-y-cables">Cargadores y cables</a></li><li><a href="/categoria/audifonos-y-parlantes">Audífonos y parlantes</a></li><li><a href="/categoria/accesorios">Accesorios</a></li><li><a href="/categoria/computacion">Computación</a></li><li><a href="/categoria/power-bank-y-tomas">Power bank y tomas</a></li><li><a href="/categoria/smartwatch">Smartwatch</a></li><li><a href="/categoria/celulares">Celulares</a></li><li><a href="/categoria/herramientas">Herramientas</a></li></ul>
+    </div>
+    <div>
+      <h2>Tienda</h2>
+      <ul>
+        <li><a href="/#catalogo">Catálogo completo</a></li>
+        <li><a href="/#cotizador">Cotizar en 3 pasos</a></li>
+        <li><a href="/#ubicacion">Ubicación</a></li>
+        <li><a href="/cuenta">Seguimiento de mi pedido</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Legal</h2>
+      <ul><li><a href="/legal/tratamiento-de-datos">Tratamiento de datos</a></li><li><a href="/legal/aviso-de-privacidad">Aviso de privacidad</a></li><li><a href="/legal/terminos-y-condiciones">Términos y condiciones</a></li><li><a href="/legal/garantias">Garantías</a></li><li><a href="/legal/envios">Envíos y entregas</a></li><li><a href="/legal/cookies">Cookies</a></li><li><a href="/legal/pqrs">PQRS</a></li>
+        <li><button type="button" class="pie-boton" data-cookies-abrir>Configurar cookies</button></li>
+        <li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="cont pie-bajo">© 2026 Electrofuturo, establecimiento de Luz Estrella Acosta Pimiento · NIT 38259012-1. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
+</footer>
+<script src="/assets/js/consentimiento.js?v=1" defer></script>
+<script src="/assets/js/medicion.js?v=1" defer></script>
+</body>
+</html>

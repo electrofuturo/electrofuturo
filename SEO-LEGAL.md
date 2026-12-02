@@ -11,8 +11,8 @@ Guía para mantener lo que se hizo en las fases 0 a 6 (diciembre de 2026). El de
 | 309 fichas de producto | `producto/*.html` | **No editar a mano.** Se generan desde `assets/data/productos.json`. |
 | 7 páginas legales y 404 | `legal/*.html`, `404.html` | **No editar a mano.** Los textos están en `scripts/legal.mjs`. |
 | Sitemap | `sitemap.xml` | Se genera: 325 URL, con la imagen de cada producto. |
-| Robots | `robots.txt` | A mano. Bloquea `/admin`, `/cuenta` y `/api/`. |
-| Cabeceras, caché y URL limpias | `vercel.json` | A mano. Seguridad (HSTS, CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), `noindex` en admin y cuenta, caché larga de fuentes e imágenes. `cleanUrls` quita el `.html` con una redirección 308. |
+| Robots | `robots.txt` | A mano. Bloquea `/admin`, `/cuenta`, `/mayoristas` y `/api/`. |
+| Cabeceras, caché y URL limpias | `vercel.json` | A mano. Seguridad (HSTS, CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), `noindex` en admin, cuenta y mayoristas, caché larga de fuentes e imágenes. `cleanUrls` quita el `.html` con una redirección 308. |
 | Imagen para redes | `assets/img/marca/og-electrofuturo.jpg` | Las fichas usan la foto del producto. |
 
 **Después de cambiar productos, categorías o textos legales, corre:**
@@ -77,7 +77,7 @@ Todos los textos son **borradores para revisión del abogado**. Lo que falta por
 
 ## 4. Portal de mayoristas y asesores (Fase 4B)
 
-Diseño y SQL listos, **sin aplicar en Supabase**. Ver `docs/portal/fase-4b-diseno.md`, `supabase/fase-4b-portal.sql` y la prueba `scripts/probar-portal-sql.mjs`.
+SQL, pantallas del admin («Asesores y Comisiones»), enlace de asesor en la tienda y página `/mayoristas` listos, **sin aplicar en Supabase**. Ver `docs/portal/fase-4b-diseno.md`, `supabase/fase-4b-portal.sql` y la prueba `scripts/probar-portal-sql.mjs`.
 
 ## 5. Auditorías
 
@@ -99,9 +99,9 @@ Diseño y SQL listos, **sin aplicar en Supabase**. Ver `docs/portal/fase-4b-dise
 | Verificar el dominio en Google Search Console y enviar `sitemap.xml` | Search Console, con un registro TXT en el DNS |
 | Crear o reclamar el Perfil de Empresa de Google, con el mismo nombre, dirección, teléfono y horario del sitio | Google Business Profile |
 | DNS y dominio principal: hoy `electrofuturo.co` redirige a `www.electrofuturo.co`; mantenerlo así | Vercel → Domains |
-| Lista de precios mayoristas (`price2` del admin) | Portal admin, cuando se construya la Fase 4B |
-| Asesores iniciales con su porcentaje de comisión | Portal admin, Fase 4B |
-| Cuentas de administrador y de mayoristas | Supabase → Authentication, Fase 4B |
+| Lista de precios mayoristas | Admin → Asesores y Comisiones → Precios mayoristas (después de correr el SQL) |
+| Asesores iniciales con su porcentaje de comisión | Admin → Asesores y Comisiones → Asesores |
+| Cuentas de administrador y de mayoristas | Invitarlas en Supabase → Authentication y darles acceso en Admin → Asesores y Comisiones → Cuentas |
 | Desactivar el registro abierto de cuentas en Supabase | Supabase → Authentication → Sign In / Providers |
 | Marcar en el catálogo qué productos son certificados (garantía de 1 año) | `assets/data/productos.json` |
 | Contrato con los asesores comerciales | Abogado |

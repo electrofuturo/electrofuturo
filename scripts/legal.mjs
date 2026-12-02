@@ -255,6 +255,8 @@ ${empresaBloque}
   <thead><tr><th scope="col">Nombre</th><th scope="col">Para qué sirve</th><th scope="col">Duración</th></tr></thead>
   <tbody>
     <tr><td><code>ef_pedido</code>, <code>ef_historial</code></td><td>Tu pedido en curso y tus pedidos anteriores en este equipo</td><td>Hasta que los borres</td></tr>
+    <tr><td><code>ef_asesor</code></td><td>El código del asesor comercial que te compartió su enlace, para ponerlo en tu pedido. Solo el código, sin datos tuyos</td><td>30 días</td></tr>
+    <tr><td><code>ef_mayorista_sesion</code></td><td>Tu sesión en el portal de mayoristas, si tienes cuenta</td><td>12 horas o hasta que cierres sesión</td></tr>
     <tr><td><code>ef_cliente</code></td><td>Tus datos de entrega, para no escribirlos de nuevo</td><td>Hasta que los borres</td></tr>
     <tr><td><code>ef_sesion</code>, <code>ef_session</code></td><td>Tu sesión en el seguimiento de pedidos</td><td>Hasta cerrar el navegador</td></tr>
     <tr><td><code>ef_db_v2</code>, <code>ef_web_inbox</code>, <code>ef_web_cola</code>, <code>ef_pedido_nuevo</code>, <code>ef_stock_publico</code>, <code>ef_gestion_v*</code></td><td>Catálogo, existencias y pedidos pendientes de enviar</td><td>Hasta que los borres</td></tr>

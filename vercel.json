@@ -36,7 +36,7 @@
       ]
     },
     {
-      "source": "/(admin|cuenta)(.*)",
+      "source": "/(admin|cuenta|mayoristas)(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

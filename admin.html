@@ -5568,6 +5568,279 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
+/* ================= FASE 4B · Asesores, cuentas, precios mayoristas y comisiones =================
+   Lee y escribe en Supabase (tablas ef_*) con la sesión de nube del admin.
+   Necesita haber corrido supabase/fase-4b-portal.sql y una cuenta con rol admin. */
+MENU_DEF.push({ id: 'asesores', label: 'Asesores y Comisiones', em: '🤝', on: true });
+if (!S.config.menu.find(m => m.id === 'asesores')) { const ci = S.config.menu.findIndex(m => m.id === 'config');
+  S.config.menu.splice(ci < 0 ? S.config.menu.length : ci, 0, { id: 'asesores', label: 'Asesores y Comisiones', em: '🤝', on: true }); save('config'); }
+
+const EF_TIENDA = 'https://www.electrofuturo.co/';
+const EF = { tab: 'asesores', cargado: false, cargando: false, error: '', asesores: [], cuentas: [], nPrecios: null, lista: '', buscar: '',
+  desde: today().slice(0, 8) + '01', hasta: today(), informe: null, detalle: [], consultando: false };
+const efPct = p => Number(p || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 }) + ' %';
+const EF_ORIGEN = { enlace: 'Enlace', manual: 'Código en el pedido', cliente: 'Cliente fijo', admin: 'Asignado aquí' };
+
+function efErr(j, st) {
+  const m = (j && (j.message || j.msg || j.error_description)) || '';
+  if (st === 404 || /PGRST20[25]|does not exist|Could not find/.test((j && j.code) + ' ' + m)) return 'Falta correr el SQL de la Fase 4B en Supabase (supabase/fase-4b-portal.sql).';
+  if ((j && j.code === '42501') || st === 401 || st === 403) return /administrador/.test(m) ? m : 'Tu cuenta de nube no tiene rol de administrador en el portal.';
+  return m || ('Error ' + st + ' de la nube');
+}
+async function efApi(path, { method = 'GET', body, prefer } = {}) {
+  const t = await supaToken(); if (!t) throw new Error('Entra a la nube con tu cuenta de administrador (botón de nube, arriba).');
+  const h = { apikey: SUPA.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }; if (prefer) h.Prefer = prefer;
+  const r = await fetch(SUPA.url + '/rest/v1/' + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { }
+  if (!r.ok) throw new Error(efErr(j, r.status));
+  return j;
+}
+const efRpc = (fn, args) => efApi('rpc/' + fn, { method: 'POST', body: args || {} });
+
+async function efCargar() {
+  EF.cargando = true; EF.error = '';
+  try {
+    const [as, cu, pr] = await Promise.all([efApi('ef_asesores?select=*&order=codigo.asc'), efRpc('ef_cuentas'), efApi('ef_precios_mayoristas?select=sku')]);
+    EF.asesores = as || []; EF.cuentas = cu || []; EF.nPrecios = (pr || []).length;
+  } catch (e) { EF.error = e.message; }
+  EF.cargado = true; EF.cargando = false; if (route === 'asesores') render();
+}
+const efRecargar = () => { EF.cargado = false; EF.informe = null; render(); };
+
+VIEWS.asesores = () => {
+  if (perfil() !== 'gerencia') return `<div class="card"><div class="empty"><span class="em">🔐</span><h4>Solo Gerencia</h4><p class="tiny">Esta sección maneja comisiones y accesos.</p></div></div>`;
+  if (!SUPA_SES) return `<div class="card"><div class="empty"><span class="em">☁️</span><h4>Entra a la nube</h4><p class="tiny">Asesores, mayoristas y comisiones se guardan en Supabase. Entra con tu cuenta de administrador.</p><button class="btn primary" onclick="supaPanel()">Conectar con la nube</button></div></div>`;
+  if (!EF.cargado) { if (!EF.cargando) efCargar(); return `<div class="card"><div class="empty"><span class="em">⏳</span><h4>Cargando…</h4></div></div>`; }
+  if (EF.error) return `<div class="alertbox r"><span class="em">⚠️</span><div>${esc(EF.error)}</div></div><div class="toolbar" style="margin-top:12px"><button class="btn" onclick="efRecargar()">🔄 Reintentar</button></div>`;
+  const tabs = [['asesores', '🤝 Asesores'], ['cuentas', '🔑 Cuentas'], ['precios', '🏷️ Precios mayoristas'], ['ventas', '🧾 Ventas con asesor'], ['comisiones', '💼 Comisiones']];
+  const cuerpo = { asesores: efVistaAsesores, cuentas: efVistaCuentas, precios: efVistaPrecios, ventas: efVistaVentas, comisiones: efVistaComisiones }[EF.tab] || efVistaAsesores;
+  return `<div class="toolbar"><div class="seg">${tabs.map(([k, t]) => `<button class="${EF.tab === k ? 'on' : ''}" onclick="EF.tab='${k}';render()">${t}</button>`).join('')}</div><div class="spacer"></div><button class="btn sm" onclick="efRecargar()">🔄 Actualizar</button></div>${cuerpo()}`;
+};
+
+/* ---------- Asesores ---------- */
+function efVistaAsesores() {
+  return `<div class="toolbar"><div class="tiny muted">Cada asesor tiene un código y un enlace. Las ventas que llegan por su enlace o con su código en el pedido le generan comisión.</div><div class="spacer"></div><button class="btn primary" onclick="efAsesorForm()">➕ Nuevo asesor</button></div>
+  <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Asesor</th><th>Contacto</th><th class="num">% general</th><th>% por categoría</th><th>Estado</th><th></th></tr></thead><tbody>
+  ${EF.asesores.map(a => `<tr><td class="strong">${esc(a.codigo)}</td><td>${esc(a.nombre)}<div class="tiny muted">CC ${esc(a.documento)}</div></td>
+    <td class="tiny">${esc(a.whatsapp || a.telefono || '')}<div class="muted">${esc(a.correo || '')}</div></td><td class="num">${efPct(a.pct)}</td>
+    <td class="tiny">${Object.entries(a.pct_categoria || {}).map(([c, p]) => `${esc(c)}: ${efPct(p)}`).join('<br>') || '<span class="muted">—</span>'}</td>
+    <td>${a.activo ? '<span class="tag g">Activo</span>' : '<span class="tag n">Inactivo</span>'}</td>
+    <td style="white-space:nowrap"><button class="btn sm" onclick="efCopiarEnlace('${esc(a.codigo)}')" title="${esc(EF_TIENDA + '?asesor=' + a.codigo)}">🔗 Enlace</button> <button class="btn sm" onclick="efAsesorForm(${Number(a.id)})">Editar</button> <button class="btn sm" onclick="efAsesorActivo(${Number(a.id)},${!a.activo})">${a.activo ? 'Desactivar' : 'Activar'}</button></td></tr>`).join('')
+    || `<tr><td colspan="7"><div class="empty"><span class="em">🤝</span><h4>Sin asesores</h4><p class="tiny">Crea el primero con su porcentaje de comisión.</p></div></td></tr>`}</tbody></table></div></div>`;
+}
+function efCopiarEnlace(cod) {
+  const u = EF_TIENDA + '?asesor=' + encodeURIComponent(cod);
+  (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Enlace copiado: ' + u, '🔗')).catch(() => prompt('Copia el enlace del asesor:', u));
+}
+function efAsesorForm(id) {
+  const a = EF.asesores.find(x => Number(x.id) === id) || { pct: 0, pct_categoria: {} };
+  const cats = [...new Set([...(S.config.categorias || []), ...Object.keys(a.pct_categoria || {})])];
+  modal({ title: id ? 'Editar asesor ' + a.codigo : 'Nuevo asesor', em: '🤝', ok: 'Guardar', wide: true,
+    body: `<div class="row c2"><label class="field"><span>Nombre completo *</span><input name="nombre" maxlength="120" value="${esc(a.nombre || '')}"></label>
+      <label class="field"><span>Documento *</span><input name="documento" maxlength="20" value="${esc(a.documento || '')}"></label>
+      <label class="field"><span>Teléfono</span><input name="telefono" maxlength="20" value="${esc(a.telefono || '')}"></label>
+      <label class="field"><span>WhatsApp</span><input name="whatsapp" maxlength="20" value="${esc(a.whatsapp || '')}"></label>
+      <label class="field"><span>Correo</span><input type="email" name="correo" maxlength="120" value="${esc(a.correo || '')}"></label>
+      <label class="field"><span>% de comisión general *</span><input type="number" name="pct" min="0" max="100" step="0.1" value="${esc(a.pct)}"></label></div>
+      <div class="tiny muted" style="margin:10px 0 6px">% por categoría (vacío = usa el % general). Se calcula sobre el valor sin IVA y sin envío.</div>
+      <div class="row c3">${cats.map((c, k) => `<label class="field"><span>${esc(c)}</span><input type="number" name="cat_${k}" data-cat="${esc(c)}" min="0" max="100" step="0.1" value="${a.pct_categoria?.[c] ?? ''}"></label>`).join('') || '<div class="tiny muted">No hay categorías en el inventario.</div>'}</div>
+      ${id ? '<div class="alertbox y" style="margin-top:10px"><span class="em">ℹ️</span><div>Un cambio de % solo afecta las ventas que se registren desde ahora. Las ya registradas conservan su %.</div></div>' : ''}`,
+    onSubmit: async f => {
+      const nombre = (f.nombre || '').trim(), documento = (f.documento || '').trim(), pct = Number(f.pct);
+      if (nombre.length < 2) return toast('Escribe el nombre', '🚫'); if (documento.length < 5) return toast('Escribe el documento (mínimo 5 caracteres)', '🚫');
+      if (!(pct >= 0 && pct <= 100)) return toast('El % debe estar entre 0 y 100', '🚫');
+      if (f.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.correo.trim())) return toast('Correo no válido', '🚫');
+      const pc = {}; for (const el of $$('[data-cat]', $('#modalBody'))) { if (el.value === '') continue; const v = Number(el.value); if (!(v >= 0 && v <= 100)) return toast('% de ' + el.dataset.cat + ' fuera de 0 a 100', '🚫'); pc[el.dataset.cat] = v; }
+      const body = { nombre, documento, telefono: (f.telefono || '').trim() || null, whatsapp: (f.whatsapp || '').trim() || null, correo: (f.correo || '').trim() || null, pct, pct_categoria: pc };
+      try {
+        if (id) await efApi('ef_asesores?id=eq.' + id, { method: 'PATCH', body, prefer: 'return=minimal' });
+        else { const r = await efApi('ef_asesores', { method: 'POST', body, prefer: 'return=representation' }); toast('Asesor creado: ' + (r && r[0] && r[0].codigo), '🤝'); }
+        audit('ASESOR_' + (id ? 'EDITADO' : 'CREADO'), nombre, ''); closeModal(); efRecargar();
+      } catch (e) { toast(e.message, '🚫'); }
+    } });
+}
+async function efAsesorActivo(id, activo) {
+  if (!activo && !confirm('¿Desactivar este asesor? Su enlace deja de asignar ventas nuevas. Lo ya registrado no cambia.')) return;
+  try { await efApi('ef_asesores?id=eq.' + id, { method: 'PATCH', body: { activo }, prefer: 'return=minimal' }); efRecargar(); } catch (e) { toast(e.message, '🚫'); }
+}
+
+/* ---------- Cuentas ---------- */
+const EF_ROL = { mayorista: '🏢 Mayorista', asesor: '🤝 Asesor', admin: '👑 Administrador' };
+function efVistaCuentas() {
+  return `<div class="alertbox b" style="margin-bottom:12px"><span class="em">🔑</span><div><b>Para dar acceso:</b> 1) en Supabase → Authentication → Users → <b>Invite user</b>, escribe el correo (la persona recibe un correo para crear su contraseña); 2) aquí, «Dar acceso», con el mismo correo.<br>Los mayoristas ven los precios mayoristas en <b>${esc(EF_TIENDA)}mayoristas</b>.</div></div>
+  <div class="toolbar"><div class="spacer"></div><button class="btn primary" onclick="efCuentaForm()">➕ Dar acceso a una cuenta</button></div>
+  <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Correo</th><th>Rol</th><th>Nombre</th><th>Asesor</th><th>Ve precios mayoristas</th><th>Estado</th><th></th></tr></thead><tbody>
+  ${EF.cuentas.map((c, k) => `<tr><td class="strong">${esc(c.correo)}</td><td>${EF_ROL[c.rol] || esc(c.rol)}</td><td>${esc(c.nombre || '')}</td><td>${esc(c.asesor_codigo || '—')}</td>
+    <td>${c.rol === 'asesor' ? (c.ve_mayoristas ? 'Sí' : 'No') : (c.rol === 'admin' || c.rol === 'mayorista' ? 'Sí' : '—')}</td>
+    <td>${c.activo ? '<span class="tag g">Activa</span>' : '<span class="tag n">Sin acceso</span>'}</td>
+    <td>${SUPA_SES && (c.correo || '').toLowerCase() === (SUPA_SES.email || '').toLowerCase() ? '<span class="tiny muted">Tu cuenta</span>' : `<button class="btn sm" onclick="efCuentaForm(${k})">Editar</button>`}</td></tr>`).join('')
+    || `<tr><td colspan="7"><div class="empty"><span class="em">🔑</span><h4>Sin cuentas con rol</h4></div></td></tr>`}</tbody></table></div></div>`;
+}
+function efCuentaForm(k) {
+  const c = k === undefined ? { rol: 'mayorista', activo: true } : EF.cuentas[k];
+  const ases = EF.asesores.filter(a => a.activo || a.codigo === c.asesor_codigo);
+  modal({ title: k === undefined ? 'Dar acceso a una cuenta' : 'Editar acceso', em: '🔑', ok: 'Guardar',
+    body: `<label class="field"><span>Correo de la cuenta *</span><input type="email" name="correo" maxlength="120" value="${esc(c.correo || '')}" ${k === undefined ? '' : 'readonly'}></label>
+      <div class="row c2"><label class="field"><span>Rol *</span><select name="rol" onchange="$('#efAse').style.display=this.value==='asesor'?'':'none'">${Object.entries(EF_ROL).map(([r, t]) => `<option value="${r}" ${c.rol === r ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="field"><span>Nombre o empresa</span><input name="nombre" maxlength="120" value="${esc(c.nombre || '')}"></label></div>
+      <div id="efAse" style="${c.rol === 'asesor' ? '' : 'display:none'}"><label class="field"><span>Asesor</span><select name="asesor"><option value="">Elige…</option>${ases.map(a => `<option value="${esc(a.codigo)}" ${a.codigo === c.asesor_codigo ? 'selected' : ''}>${esc(a.codigo + ' · ' + a.nombre)}</option>`).join('')}</select></label>
+      <label class="field"><span><input type="checkbox" name="ve" ${c.ve_mayoristas ? 'checked' : ''} style="width:auto;margin-right:6px">Puede ver los precios mayoristas</span></label></div>
+      <label class="field"><span><input type="checkbox" name="activo" ${c.activo !== false ? 'checked' : ''} style="width:auto;margin-right:6px">Acceso activo (desmarca para quitarlo de inmediato)</span></label>`,
+    onSubmit: async f => {
+      const correo = (f.correo || '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return toast('Correo no válido', '🚫');
+      if (f.rol === 'asesor' && !f.asesor) return toast('Elige el asesor de esta cuenta', '🚫');
+      if (f.rol === 'admin' && !confirm('Un administrador ve y cambia todo: ventas, clientes, costos y comisiones. ¿Continuar?')) return;
+      try {
+        await efRpc('ef_asignar_rol', { p_correo: correo, p_rol: f.rol, p_nombre: (f.nombre || '').trim() || null, p_asesor_codigo: f.rol === 'asesor' ? f.asesor : null, p_ve_mayoristas: !!f.ve, p_activo: !!f.activo });
+        audit('ACCESO_PORTAL', correo + ' → ' + f.rol + (f.activo ? '' : ' (sin acceso)'), ''); toast('Acceso guardado', '🔑'); closeModal(); efRecargar();
+      } catch (e) { toast(e.message, '🚫'); }
+    } });
+}
+
+/* ---------- Precios mayoristas ---------- */
+const efListas = () => [['price', pLabel('p1')], ['price2', pLabel('p2')], ['price3', pLabel('p3')]];
+const efSkuOk = c => /^[A-Z0-9-]{3,30}$/.test(c);
+function efListaMayorista() {
+  if (!EF.lista) { const m = efListas().find(([, t]) => /mayorista/i.test(t)); EF.lista = m ? m[0] : 'price2'; }
+  const con = [], sin = [], malos = [];
+  S.products.filter(p => !p.seed).forEach(p => { const sku = String(p.code || '').trim().toUpperCase(), v = Math.round(Number(p[EF.lista]) || 0);
+    if (!efSkuOk(sku)) malos.push(p); else if (v > 0) con.push({ sku, precio: v, p }); else sin.push(p); });
+  return { con, sin, malos };
+}
+function efVistaPrecios() {
+  const { con, sin, malos } = efListaMayorista();
+  return `<div class="alertbox b" style="margin-bottom:12px"><span class="em">🏷️</span><div>Los mayoristas ven estos precios en <b>/mayoristas</b> después de iniciar sesión. La tienda pública nunca los recibe. Un producto sin precio en la lista sale como «Consultar precio». Al publicar se reemplaza toda la lista anterior.</div></div>
+  <div class="kpis" style="margin-bottom:15px">
+    <div class="kpi"><div class="lab"><span class="em">☁️</span>Publicados en la nube</div><div class="val">${EF.nPrecios === null ? '—' : nfmt(EF.nPrecios)}</div></div>
+    <div class="kpi"><div class="lab"><span class="em">✅</span>Con precio en la lista</div><div class="val">${nfmt(con.length)}</div></div>
+    <div class="kpi"><div class="lab"><span class="em">💬</span>Saldrán como «Consultar precio»</div><div class="val">${nfmt(sin.length)}</div></div>
+    ${malos.length ? `<div class="kpi"><div class="lab"><span class="em">⚠️</span>Código no válido (no se publican)</div><div class="val down">${nfmt(malos.length)}</div><div class="sub">${esc(malos.slice(0, 3).map(p => p.code || p.name).join(', '))}</div></div>` : ''}</div>
+  <div class="toolbar"><label class="field" style="margin:0;min-width:240px"><span>Lista que se publica</span><select onchange="EF.lista=this.value;render()">${efListas().map(([k, t]) => `<option value="${k}" ${EF.lista === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label><div class="spacer"></div>
+    <button class="btn primary" onclick="efPublicar()" ${con.length ? '' : 'disabled'}>☁️ Publicar ${nfmt(con.length)} precios</button></div>
+  <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Producto</th><th class="num">Precio público</th><th class="num">${esc(efListas().find(([k]) => k === EF.lista)[1])}</th></tr></thead><tbody>
+  ${con.slice(0, 40).map(x => `<tr><td class="strong">${esc(x.sku)}</td><td>${esc(x.p.name)}</td><td class="num">${money(x.p.price || 0)}</td><td class="num strong">${money(x.precio)}</td></tr>`).join('') || '<tr><td colspan="4"><div class="empty"><span class="em">🏷️</span><h4>Esa lista no tiene precios</h4><p class="tiny">Llénala en Inventario (precio por producto).</p></div></td></tr>'}
+  ${con.length > 40 ? `<tr><td colspan="4" class="tiny muted">… y ${nfmt(con.length - 40)} más.</td></tr>` : ''}</tbody></table></div></div>`;
+}
+async function efPublicar() {
+  const { con } = efListaMayorista(); if (!con.length) return;
+  if (!confirm(`Se publicarán ${con.length} precios de «${efListas().find(([k]) => k === EF.lista)[1]}» y se reemplaza la lista anterior. ¿Continuar?`)) return;
+  try { const n = await efRpc('ef_publicar_mayoristas', { p_lista: con.map(({ sku, precio }) => ({ sku, precio })) }); audit('PRECIOS_MAYORISTAS', n + ' precios publicados', ''); toast(n + ' precios mayoristas publicados', '☁️'); efRecargar(); }
+  catch (e) { toast(e.message, '🚫'); }
+}
+
+/* ---------- Ventas con asesor ---------- */
+function efEstadoVenta(v) {
+  if (v.status === 'anulada') return 'anulada';
+  if (v.creditId) { const c = S.credits.find(x => x.id === v.creditId); return c && creditBalance(c) > 0 ? 'pendiente' : 'pagada'; }
+  return 'pagada';
+}
+function efVentaJSON(v) {
+  const factor = v.subtotal > 0 ? (Number(v.total) || 0) / v.subtotal : 1;
+  return { codigo: v.invoice || v.code, fecha: v.date, cliente_doc: v.nit && v.nit !== CF_ID ? v.nit : '', cliente_nombre: v.clientName || '',
+    asesor_codigo: v.asesor || '', origen: v.asesorOrigen || 'admin', iva: Math.round(v.ivaTotal || 0), envio: 0, estado: efEstadoVenta(v),
+    items: (v.items || []).map(i => { const q = Math.max(1, Math.round(Number(i.qty) || 1)), t = tarifaDe(i.tarifa || (i.iva ? 'IVA' + i.iva : 'EXENTO'));
+      return { sku: String(i.code || i.productId || 'SIN-CODIGO').toUpperCase(), categoria: i.category || '', cantidad: q,
+        devueltas: Math.min(q, Math.max(0, Math.round(devueltas(v.id, i.productId) || 0))),
+        precio_neto: Math.max(0, Math.round((Number(i.price) || 0) * factor / (1 + (t.pct || 0) / 100))) }; }) };
+}
+const efVentasLista = () => S.sales.filter(v => !v.seed && (v.docKind || 'FACTURA') === 'FACTURA' && v.date >= addDays(today(), -90))
+  .filter(v => !EF.buscar || (v.invoice + ' ' + v.clientName + ' ' + (v.asesor || '')).toLowerCase().includes(EF.buscar.toLowerCase())).slice(0, 150);
+function efVistaVentas() {
+  const ases = EF.asesores, nube = { ok: '<span class="tag g">En la nube</span>', pagada: '<span class="tag p">Comisión pagada</span>', error: '<span class="tag r">Error</span>' };
+  const ventas = efVentasLista();
+  return `<div class="alertbox b" style="margin-bottom:12px"><span class="em">🧾</span><div>Si un pedido trae «Asesor: AS-…», búscalo aquí por su factura y elige el asesor. La comisión se calcula sin IVA, sin envío y con descuentos, con el % del asesor de ese día. Las anulaciones, devoluciones y pagos de crédito se envían con «Enviar cambios».</div></div>
+  <div class="toolbar"><input type="search" placeholder="Buscar factura, cliente o asesor" value="${esc(EF.buscar)}" oninput="EF.buscar=this.value;clearTimeout(window._efB);window._efB=setTimeout(()=>{render();keepFocus('#efBuscar')},300)" id="efBuscar" style="max-width:300px">
+    <div class="spacer"></div><button class="btn" onclick="efEnviarCambios()">🔄 Enviar cambios a la nube</button></div>
+  <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Factura</th><th>Cliente</th><th class="num">Total</th><th>Estado</th><th>Asesor</th><th>Origen</th><th>Nube</th></tr></thead><tbody>
+  ${ventas.map(v => { const bloq = v.asesorNube === 'pagada', st = efEstadoVenta(v);
+    return `<tr><td class="tiny">${dmy(v.date)}</td><td class="strong">${esc(v.invoice)}</td><td>${esc(v.clientName)}</td><td class="num">${money(v.total)}</td>
+    <td>${st === 'anulada' ? '<span class="tag r">Anulada</span>' : st === 'pagada' ? '<span class="tag g">Pagada</span>' : '<span class="tag y">Por cobrar</span>'}</td>
+    <td><select onchange="efVentaAsesor('${esc(v.id)}',this.value)" ${bloq ? 'disabled' : ''} aria-label="Asesor de ${esc(v.invoice)}"><option value="">Sin asesor</option>${ases.filter(a => a.activo || a.codigo === v.asesor).map(a => `<option value="${esc(a.codigo)}" ${a.codigo === v.asesor ? 'selected' : ''}>${esc(a.codigo + ' · ' + a.nombre)}</option>`).join('')}</select></td>
+    <td>${v.asesor ? `<select onchange="efVentaOrigen('${esc(v.id)}',this.value)" ${bloq ? 'disabled' : ''} aria-label="Origen">${Object.entries(EF_ORIGEN).map(([k, t]) => `<option value="${k}" ${(v.asesorOrigen || 'admin') === k ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '<span class="tiny muted">—</span>'}</td>
+    <td>${nube[v.asesorNube] || (v.asesor ? '<span class="tag y">Sin enviar</span>' : '')}${bloq && st === 'anulada' ? '<div class="tiny" style="color:var(--bad);margin-top:4px">Anulada después de pagar la comisión: descuéntala aparte.</div>' : ''}</td></tr>`; }).join('')
+    || '<tr><td colspan="8"><div class="empty"><span class="em">🧾</span><h4>Sin facturas en los últimos 90 días</h4></div></td></tr>'}</tbody></table></div></div>`;
+}
+async function efSyncVenta(v) {
+  try { const r = await efRpc('ef_registrar_venta', { p: efVentaJSON(v) }); v.asesorNube = r === 'pagada' ? 'pagada' : 'ok'; }
+  catch (e) { v.asesorNube = 'error'; save('sales'); throw e; }
+  save('sales');
+}
+async function efVentaAsesor(id, cod) {
+  const v = S.sales.find(x => x.id === id); if (!v) return;
+  v.asesor = cod || ''; if (cod && !v.asesorOrigen) v.asesorOrigen = 'admin';
+  try { await efSyncVenta(v); audit('VENTA_ASESOR', v.invoice + ' → ' + (cod || 'sin asesor'), v.invoice); toast(cod ? 'Venta asignada a ' + cod : 'Asesor quitado', '🤝'); } catch (e) { toast(e.message, '🚫'); }
+  render();
+}
+async function efVentaOrigen(id, o) {
+  const v = S.sales.find(x => x.id === id); if (!v || !EF_ORIGEN[o]) return; v.asesorOrigen = o;
+  try { await efSyncVenta(v); } catch (e) { toast(e.message, '🚫'); } render();
+}
+async function efEnviarCambios() {
+  const vs = S.sales.filter(v => (v.asesor || v.asesorNube) && v.asesorNube !== 'pagada'); let ok = 0, mal = 0;
+  for (const v of vs) { try { await efSyncVenta(v); ok++; } catch (e) { mal++; } }
+  toast(`Ventas enviadas: ${ok}${mal ? '. Con error: ' + mal : ''}`, mal ? '⚠️' : '☁️'); render();
+}
+
+/* ---------- Comisiones ---------- */
+async function efConsultar() {
+  if (EF.desde > EF.hasta) return toast('La fecha inicial es posterior a la final', '🚫');
+  EF.consultando = true; render();
+  try {
+    const [inf, det] = await Promise.all([efRpc('ef_informe_comisiones', { p_desde: EF.desde, p_hasta: EF.hasta }),
+      efApi('ef_comisiones?select=*&fecha=gte.' + EF.desde + '&fecha=lte.' + EF.hasta + '&order=fecha.desc')]);
+    EF.informe = inf || []; EF.detalle = det || [];
+  } catch (e) { toast(e.message, '🚫'); }
+  EF.consultando = false; render();
+}
+const EF_EST = { pendiente: '<span class="tag y">Por aprobar</span>', aprobada: '<span class="tag b">Aprobada</span>', pagada: '<span class="tag g">Pagada</span>', anulada: '<span class="tag n">Anulada</span>' };
+function efVistaComisiones() {
+  if (!EF.informe && !EF.consultando) setTimeout(efConsultar);
+  const inf = EF.informe || [], s = k => inf.reduce((a, r) => a + Number(r[k] || 0), 0);
+  return `<div class="card" style="margin-bottom:14px"><div class="card-b" style="padding:12px 15px"><div class="toolbar" style="margin:0;align-items:end">
+    <label class="field" style="margin:0"><span>Desde</span><input type="date" value="${EF.desde}" onchange="EF.desde=this.value"></label>
+    <label class="field" style="margin:0"><span>Hasta</span><input type="date" value="${EF.hasta}" onchange="EF.hasta=this.value"></label>
+    <button class="btn primary" onclick="efConsultar()">Consultar</button><div class="spacer"></div><button class="btn" onclick="efCSV()" ${inf.length ? '' : 'disabled'}>⬇️ Descargar CSV</button></div>
+    <div class="tiny muted" style="margin-top:8px">Por aprobar: la venta aún no se cobra. Aprobada: la venta ya se cobró y falta pagarle al asesor. Pagada: ya se le pagó.</div></div></div>
+  ${EF.consultando ? '<div class="card"><div class="empty"><span class="em">⏳</span><h4>Consultando…</h4></div></div>' : `
+  <div class="kpis" style="margin-bottom:15px">
+    <div class="kpi"><div class="lab"><span class="em">🛍️</span>Vendido por asesores</div><div class="val">${money(s('total_vendido'))}</div><div class="sub">sin IVA ni envío</div></div>
+    <div class="kpi"><div class="lab"><span class="em">⏳</span>Por aprobar</div><div class="val">${money(s('por_aprobar'))}</div></div>
+    <div class="kpi hero"><div class="lab"><span class="em">💼</span>Pendiente de pago</div><div class="val">${money(s('pendiente_pago'))}</div></div>
+    <div class="kpi"><div class="lab"><span class="em">✅</span>Pagado</div><div class="val">${money(s('pagada'))}</div></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="card-h"><h3><span class="em">🤝</span>Por asesor</h3></div><div class="tbl-wrap"><table><thead><tr><th>Asesor</th><th class="num">Ventas</th><th class="num">Vendido</th><th class="num">Por aprobar</th><th class="num">Causada</th><th class="num">Pagada</th><th class="num">Pendiente de pago</th><th></th></tr></thead><tbody>
+  ${inf.map(r => `<tr><td class="strong">${esc(r.asesor_codigo)} · ${esc(r.asesor_nombre)}</td><td class="num">${nfmt(r.ventas)}</td><td class="num">${money(r.total_vendido)}</td><td class="num">${money(r.por_aprobar)}</td><td class="num">${money(r.causada)}</td><td class="num">${money(r.pagada)}</td><td class="num strong">${money(r.pendiente_pago)}</td>
+    <td>${Number(r.pendiente_pago) > 0 ? `<button class="btn sm primary" onclick="efPagarForm(${Number(r.asesor_id)})">Pagar</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="8"><div class="empty"><span class="em">💼</span><h4>Sin ventas con asesor en el periodo</h4></div></td></tr>'}</tbody></table></div></div>
+  <div class="card"><div class="card-h"><h3><span class="em">🧾</span>Detalle por venta</h3></div><div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Venta</th><th>Asesor</th><th>Cliente</th><th class="num">Base</th><th class="num">Comisión</th><th>Estado</th></tr></thead><tbody>
+  ${EF.detalle.map(d => `<tr><td class="tiny">${dmy(d.fecha)}</td><td class="strong">${esc(d.codigo)}</td><td>${esc(d.asesor_codigo)}</td><td>${esc(d.cliente_nombre || '')}</td><td class="num">${money(d.base)}</td><td class="num strong">${money(d.comision)}</td><td>${EF_EST[d.estado_comision] || esc(d.estado_comision)}</td></tr>`).join('') || '<tr><td colspan="7" class="tiny muted">Sin ventas en el periodo.</td></tr>'}</tbody></table></div></div>`}`;
+}
+function efPagarForm(asesorId) {
+  const r = (EF.informe || []).find(x => Number(x.asesor_id) === asesorId); if (!r) return;
+  modal({ title: 'Pagar comisiones · ' + r.asesor_codigo, em: '💼', ok: 'Registrar pago',
+    body: `<div class="alertbox y"><span class="em">ℹ️</span><div>Se marcan como pagadas <b>todas</b> las comisiones aprobadas de ${esc(r.asesor_nombre)} hasta el ${dmy(EF.hasta)} (incluidas las de periodos anteriores que sigan sin pagar). En este periodo: <b>${money(r.pendiente_pago)}</b>. Después, esas ventas ya no se pueden anular ni cambiar.</div></div>
+      <div class="row c2" style="margin-top:12px"><label class="field"><span>Fecha del pago *</span><input type="date" name="fecha" value="${today()}"></label>
+      <label class="field"><span>Soporte * <span class="hint">(n.º de transferencia o comprobante)</span></span><input name="soporte" maxlength="120"></label></div>
+      <label class="field"><span>Nota</span><input name="nota" maxlength="300"></label>`,
+    onSubmit: async f => {
+      const soporte = (f.soporte || '').trim(); if (soporte.length < 3) return toast('Escribe el soporte del pago', '🚫'); if (!f.fecha) return toast('Elige la fecha del pago', '🚫');
+      try {
+        const id = await efRpc('ef_pagar_comisiones', { p_asesor: asesorId, p_hasta: EF.hasta, p_soporte: soporte, p_fecha: f.fecha, p_nota: (f.nota || '').trim() || null });
+        const p = await efApi('ef_pagos_comision?select=valor&id=eq.' + Number(id));
+        audit('PAGO_COMISION', r.asesor_codigo + ' ' + money(p && p[0] ? p[0].valor : 0) + ' · ' + soporte, ''); toast('Pago registrado: ' + money(p && p[0] ? p[0].valor : 0), '💼');
+        S.sales.forEach(v => { if (v.asesor === r.asesor_codigo && v.date <= EF.hasta && v.asesorNube === 'ok' && efEstadoVenta(v) === 'pagada') v.asesorNube = 'pagada'; }); save('sales');
+        closeModal(); EF.informe = null; render();
+      } catch (e) { toast(e.message, '🚫'); }
+    } });
+}
+function efCSV() {
+  const t = x => { const s = String(x ?? ''); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };  // evita fórmulas al abrir en Excel
+  const rows = [['Periodo', EF.desde, EF.hasta], [], ['Asesor', 'Nombre', 'Ventas', 'Vendido sin IVA', 'Por aprobar', 'Causada', 'Pagada', 'Pendiente de pago']];
+  (EF.informe || []).forEach(r => rows.push([t(r.asesor_codigo), t(r.asesor_nombre), r.ventas, r.total_vendido, r.por_aprobar, r.causada, r.pagada, r.pendiente_pago]));
+  rows.push([], ['Fecha', 'Venta', 'Asesor', 'Cliente', 'Base', 'Comisión', 'Estado']);
+  EF.detalle.forEach(d => rows.push([d.fecha, t(d.codigo), t(d.asesor_codigo), t(d.cliente_nombre), d.base, d.comision, d.estado_comision]));
+  dl('comisiones_' + EF.desde + '_' + EF.hasta + '.csv', toCSV(rows), 'text/csv;charset=utf-8'); toast('Archivo descargado', '⬇️');
+}
+
 </script>
 </body>
 </html>

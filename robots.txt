@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /cuenta
+Disallow: /mayoristas
 Disallow: /api/
 
 Sitemap: https://www.electrofuturo.co/sitemap.xml

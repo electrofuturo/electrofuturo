@@ -1,0 +1,123 @@
+# Fase 4B: portal de mayoristas y asesores con comisión
+
+Estado: diseño y SQL listos y probados en local. **No se ha creado nada en Supabase.**
+
+- SQL: [`supabase/fase-4b-portal.sql`](../../supabase/fase-4b-portal.sql)
+- Prueba: [`scripts/probar-portal-sql.mjs`](../../scripts/probar-portal-sql.mjs) (13 escenarios con los criterios de aceptación de la fase)
+
+## 1. Lo que ya existe
+
+| Pieza | Situación |
+|---|---|
+| Proyecto Supabase | Lo usa `admin.html` (`etbmoehmjrgkzincqmis`). Inicia sesión con correo y contraseña de Supabase Auth. |
+| Datos del portal admin | Se guardan como documentos JSON en la tabla `ep_store` (`store/sales`, `store/clients`, etc.). |
+| Catálogo público en la nube | `ep_store` → `public/catalog`. Se puede leer sin sesión, pero solo trae precio al público, existencias y fotos; **no trae costos ni precio mayorista**. Comprobado el 2 de diciembre de 2026 con la clave pública. |
+| Listas de precios en el admin | `price` (público), `price2` (mayorista) y `price3`. Los clientes mayoristas usan `price2` en el POS. |
+| Comisiones en el admin | Informe con % general y % por vendedor. **Problema:** recalcula las ventas viejas con el % de hoy. La fase exige congelar el % de cada venta. |
+| Registro de cuentas | **Abierto**: cualquiera puede crear una cuenta en el proyecto, con confirmación por correo. |
+| Tienda (`index.html`) | No usa Supabase: `config.js` todavía tiene `TU-PROYECTO`. El catálogo sale de `assets/data/productos.json`. |
+
+### Riesgo que conviene cerrar ya
+
+Con el registro abierto, una persona puede crear su cuenta, confirmarla y quedar como "authenticated". Si la regla actual de `ep_store` deja leer a cualquier cuenta con sesión, esa persona vería ventas, clientes y costos. La regla actual no está en el repositorio, así que no se pudo comprobar sin crear una cuenta (no se hizo).
+
+**Qué hacer:** en Supabase → Authentication → Sign In / Providers, desactiva **Allow new users to sign up**. El SQL de esta fase además deja `ep_store` solo para administradores.
+
+## 2. Diseño
+
+### Roles
+
+| Rol | Cómo se asigna | Ve |
+|---|---|---|
+| `publico` | Sin sesión, o una cuenta sin perfil | Precio al público. Nada más. |
+| `mayorista` | Fila en `ef_perfiles` | Precios mayoristas. No ve comisiones, asesores ni datos del admin. |
+| `asesor` | Fila en `ef_perfiles` ligada a `ef_asesores` | Solo sus ventas, sus clientes y sus comisiones. Precios mayoristas solo si el admin marca `ve_mayoristas`. |
+| `admin` | Fila en `ef_perfiles` | Todo, incluido `ep_store`. |
+
+Una cuenta desactivada (`activo = false`) pasa a público de inmediato.
+
+### Precios mayoristas
+
+- Tabla `ef_precios_mayoristas` (SKU y precio). Solo la leen sesiones con permiso; se comprueba en la base, no con CSS ni JavaScript.
+- El admin la llena desde `price2` (botón por construir en `admin.html`).
+- Un SKU sin fila se muestra como "Consultar precio".
+- La tienda pública nunca la consulta, así que ni el HTML, ni el JavaScript, ni ningún JSON público llevan precios mayoristas.
+
+### Asesores y atribución de ventas
+
+- `ef_asesores`: código automático `AS-001`, `AS-002`…, nombre, documento, teléfono, WhatsApp, correo, % general, % por categoría (`{"Celulares": 1.5}`), estado y fecha.
+- Cada venta se atribuye de una de cuatro formas (`origen_asesor`):
+  - `enlace`: la persona entró por `?asesor=AS-014`;
+  - `manual`: escribió el código en el carrito;
+  - `cliente`: el cliente tiene asesor fijo (`ef_clientes_asesor`) y se le asigna solo;
+  - `admin`: el administrador lo asignó o lo corrigió.
+- **Decisión:** el pedido por WhatsApp lleva solo "Asesor: AS-014", sin el nombre. Así la tienda no consulta ningún dato de asesores sin sesión, que es un criterio de aceptación. El admin ve el nombre en su panel.
+
+### Comisión
+
+- Cada ítem de la venta guarda el % vigente al registrarla. Si el % general o el de la categoría cambia después, las ventas ya registradas no cambian.
+- Base de la comisión: unidades no devueltas × precio neto unitario (sin IVA y con descuentos aplicados). El IVA y el envío se guardan aparte y no cuentan.
+- El cálculo lo hace la base de datos (vista `ef_comisiones`), no el navegador.
+- Estados de la comisión:
+
+  | Estado | Cuándo |
+  |---|---|
+  | `pendiente` | La venta no está pagada. |
+  | `aprobada` | La venta está pagada. |
+  | `pagada` | Se registró el pago al asesor con `ef_pagar_comisiones` (pide soporte). |
+  | `anulada` | La venta se anuló. La comisión queda en 0. |
+
+- Cuando la comisión ya se pagó, la venta no se puede anular, borrar, cambiar de asesor ni tocar en sus ítems. Un ajuste posterior (por ejemplo, una devolución) se registra aparte. `[Pendiente: definir cómo se descuenta un ajuste de un pago siguiente]`
+- Si el admin corrige el asesor de una venta que aún no se paga, la comisión se recalcula con el % actual del nuevo asesor.
+- Informe por periodo, con `ef_informe_comisiones(desde, hasta)`:
+
+  | Columna | Qué suma |
+  |---|---|
+  | `total_vendido` | Base de las ventas no anuladas |
+  | `por_aprobar` | Comisión de ventas aún sin pagar |
+  | `causada` | Comisión de ventas pagadas |
+  | `pagada` | Lo ya pagado al asesor |
+  | `pendiente_pago` | Causada y aún no pagada |
+
+  Un asesor que llama la función solo ve su fila.
+
+## 3. Pasos para activarlo (los haces tú; nada de esto se ha hecho)
+
+1. Desactiva el registro abierto (sección 1).
+2. En el paso 8 del SQL, cambia `'pon-aqui-el-correo-admin'` por los correos de las cuentas que hoy entran a la nube del admin. Si no queda ningún administrador, el script se detiene y no aplica nada.
+3. Supabase → SQL Editor → pega `supabase/fase-4b-portal.sql` → Run.
+4. Comprueba que el portal admin sigue sincronizando (el indicador "Nube conectada").
+5. Crea las cuentas de mayoristas y asesores con Authentication → Users → **Invite user** y agrégales su fila en `ef_perfiles` (desde el panel que se construirá en `admin.html`).
+6. Sesión y límite de intentos:
+   - Authentication → Sessions: duración del token de 1 hora (el valor por defecto) y, si el plan lo permite, cierre por inactividad.
+   - Authentication → Rate Limits: revisa el límite de inicios de sesión por IP.
+
+Para repetir la prueba local:
+
+```
+npm i @electric-sql/pglite   (en una carpeta fuera del proyecto)
+node scripts/probar-portal-sql.mjs <esa carpeta>/node_modules/@electric-sql/pglite/dist/index.js
+```
+
+## 4. Lo que falta construir (siguiente paso, después de correr el SQL)
+
+1. **`/mayoristas`** (`noindex`, fuera del sitemap):
+   - inicio de sesión;
+   - etiqueta fija "Precios mayoristas" y botón para cerrar sesión;
+   - catálogo, fichas, carrito y pedido por WhatsApp con el precio mayorista, o "Consultar precio".
+2. **Tienda:**
+   - guardar `?asesor=AS-014` durante 30 días;
+   - campo "Código de asesor" en el carrito;
+   - "Asesor: AS-014" en el mensaje de WhatsApp.
+3. **`admin.html`:**
+   - asesores (crear, editar, activar y desactivar);
+   - perfiles de mayoristas y asesores;
+   - publicar `price2` en `ef_precios_mayoristas`;
+   - registrar en `ef_ventas` cada venta del POS con su asesor;
+   - informe de comisiones con exportación a CSV;
+   - botón para pagar comisiones con fecha y soporte;
+   - quitar el informe actual que recalcula con el % de hoy.
+4. **Portal del asesor** (opcional): sus ventas, clientes y comisiones, con su enlace y su código.
+5. **Legal:**
+   - agregar asesores y clientes mayoristas a la política de tratamiento de datos;
+   - `[Pendiente: contrato con los asesores (comisión, independencia, pagos), redactado por el abogado]`.

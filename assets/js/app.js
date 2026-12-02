@@ -1107,10 +1107,14 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================== */
   const ZOOM_FACTOR = 2; // aumento sobre la foto tal como se ve (antes 2.5x sobre su tamaño original, demasiado fuerte)
   const LENS_SIZE = 140;
+  const FOTOS = '.prod-foto, .modal-visual'; // tarjetas del catálogo y foto de la ventana del producto
   const esTouch = matchMedia('(hover:none)').matches;
   // Zona real de la foto dentro del recuadro (object-fit:contain + padding)
   function cajaFoto(foto, img) {
-    const r = foto.getBoundingClientRect(), cs = getComputedStyle(img);
+    const r = foto.getBoundingClientRect();
+    // Ventana del producto: la foto va centrada con margen; se mide la imagen misma
+    if (!foto.classList.contains('prod-foto')) { const i = img.getBoundingClientRect(); return { w: i.width, h: i.height, x: i.left - r.left, y: i.top - r.top }; }
+    const cs = getComputedStyle(img);
     const pw = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), ph = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const k = Math.min((r.width - pw) / img.naturalWidth, (r.height - ph) / img.naturalHeight);
     const w = img.naturalWidth * k, h = img.naturalHeight * k;
@@ -1130,7 +1134,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return lensEl;
     }
     document.addEventListener('mouseenter', function(e) {
-      const foto = e.target.closest && e.target.closest('.prod-foto');
+      const foto = e.target.closest && e.target.closest(FOTOS);
       if (!foto) return;
       const img = foto.querySelector('img');
       if (!img || !img.naturalWidth) return;
@@ -1182,7 +1186,7 @@ document.addEventListener('DOMContentLoaded', () => {
       foto = null;
     }
     document.addEventListener('touchstart', function(e) {
-      const f = e.target.closest('.prod-foto');
+      const f = e.target.closest(FOTOS);
       if (!f || e.touches.length > 1) return soltar();
       const im = f.querySelector('img');
       if (!im || !im.naturalWidth) return;
@@ -1206,7 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: false });
     document.addEventListener('touchend', soltar);
     document.addEventListener('touchcancel', soltar);
-    document.addEventListener('contextmenu', function(e) { if (e.target.closest('.prod-foto')) e.preventDefault(); });
+    document.addEventListener('contextmenu', function(e) { if (e.target.closest(FOTOS)) e.preventDefault(); });
 
     // Toque corto: foto completa con pinch-to-zoom nativo
     let overlay = document.createElement('div');
@@ -1222,7 +1226,7 @@ document.addEventListener('DOMContentLoaded', () => {
     overlay.addEventListener('click', function(e) { if (e.target === overlay) cerrarZoom(); });
 
     document.addEventListener('click', function(e) {
-      const foto = e.target.closest('.prod-foto');
+      const foto = e.target.closest(FOTOS);
       if (!foto) return;
       if (Date.now() < sinClickHasta) { e.stopPropagation(); e.preventDefault(); return; } // venía de usar la lupa
       const img = foto.querySelector('img');

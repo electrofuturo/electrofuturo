@@ -297,6 +297,7 @@ function abrirModal(sku) {
   if (!p) return;
   MODAL.sku = sku;
   MODAL.qty = 1;
+  medir('view_item', { value: p.precio || undefined, items: [itemGA(p)] });
   const ic = p.categoria === 'Pantallas' ? '▭' : p.categoria === 'Baterías' ? '▮' : '⌁';
   const specs = Object.entries(p.specs || {});
   const mods = modulosDe(p.nombre);
@@ -403,6 +404,9 @@ const guardar = () => {
   }
   pintarPedido();
 };
+// Medición (assets/js/medicion.js): no envía nada sin consentimiento ni IDs configurados
+const medir = (evento, datos) => window.efMedir && window.efMedir(evento, datos);
+const itemGA = (p, q = 1) => ({ item_id: p.sku, item_name: p.nombre, item_brand: p.marca, item_category: p.categoria, item_category2: p.subcategoria, price: p.precio || undefined, quantity: q });
 function agregar(sku, cantidad = 1) {
   const p = EF.productos.find(x => x.sku === sku);
   if (!p) return;
@@ -410,6 +414,7 @@ function agregar(sku, cantidad = 1) {
   if (ex) ex.qty += cantidad;
   else EF.pedido.push({ sku, nombre: p.nombre, precio: p.precio, qty: cantidad });
   guardar();
+  medir('add_to_cart', { value: (p.precio || 0) * cantidad, items: [itemGA(p, cantidad)] });
   toast(`${p.nombre} · ${cantidad} ${cantidad === 1 ? 'unidad agregada' : 'unidades agregadas'}`);
 }
 function comprarAhora(sku) {
@@ -489,6 +494,7 @@ function pintarPedido() {
 }
 /* ---------- Navegación entre pasos ---------- */
 function irPaso(n) {
+  if (n === 2 && CHK.paso !== 2) medir('begin_checkout', { value: totalFinal(), items: EF.pedido.map(x => itemGA(EF.productos.find(p => p.sku === x.sku) || { sku: x.sku, nombre: x.nombre, precio: x.precio }, x.qty)) });
   CHK.paso = n;
   $$('.vista').forEach(v => v.classList.toggle('activa', v.id === 'vista-' + n));
   $$('.paso').forEach(p => {
@@ -620,6 +626,7 @@ function registrarPedido(correo) {
 function confirmarPedido() {
   const correo = $('#c-correo').value.trim() || 'cliente@correo.com';
   CHK.numero = registrarPedido(correo);
+  medir('generate_lead', { lead_source: 'pedido', transaction_id: CHK.numero, value: totalFinal(), items: EF.pedido.map(x => itemGA(EF.productos.find(p => p.sku === x.sku) || { sku: x.sku, nombre: x.nombre, precio: x.precio }, x.qty)) });
   const clave = 'EF' + Math.random().toString(36).slice(2, 8).toUpperCase();
   $('#ok-numero').textContent = CHK.numero;
   $('#ok-total').textContent = money(totalFinal());
@@ -889,7 +896,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   /* --- Búsqueda --- */
   let t1;
-  const buscar = v => { clearTimeout(t1); t1 = setTimeout(() => { estado.q = v; pintarCatalogo(); }, 180); };
+  let t2;
+  const buscar = v => {
+    clearTimeout(t1); t1 = setTimeout(() => { estado.q = v; pintarCatalogo(); }, 180);
+    clearTimeout(t2); if (v.trim().length >= 3) t2 = setTimeout(() => medir('search', { search_term: v.trim() }), 1500);
+  };
   $('#buscar')?.addEventListener('input', e => buscar(e.target.value));
   $('#buscar-hero')?.addEventListener('keydown', e => {
     if (e.key === 'Enter') irAlCatalogo({ q: e.target.value });
@@ -979,6 +990,7 @@ function cotEnviar() {
     'Quedo atento al precio y a la disponibilidad.'
   ].filter(Boolean).join('\n');
   window.open(`https://wa.me/${EF_CONFIG.WHATSAPP}?text=${encodeURIComponent(txt)}`, '_blank');
+  medir('generate_lead', { lead_source: 'cotizador' });
   toast('Abriendo WhatsApp con tu consulta');
 }
 /* ============================================================
@@ -1010,6 +1022,7 @@ function enviarLead() {
   ].join('\n');
   $('#lead-campos').style.display = 'none';
   $('#lead-ok').classList.add('visible');
+  medir('generate_lead', { lead_source: 'lista_precios' });
   $('#lead-wa').href = `https://wa.me/${EF_CONFIG.WHATSAPP}?text=${encodeURIComponent(txt)}`;
 }
 /* ============================================================

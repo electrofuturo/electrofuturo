@@ -56,6 +56,18 @@ function tamWebp(archivo) {
 const dims = {};
 PRODUCTOS.forEach(p => { dims[p.sku] = tamWebp(path.join(RAIZ, p.imagen.split('?')[0])); });
 
+// Guía corta de compra por categoría: criterios técnicos generales, sin promesas del negocio
+const CAT_GUIA = {
+  'Cargadores y cables': 'Revisa la potencia en vatios (W) que admite el equipo y el conector que usa: USB-C, Lightning o micro USB. Para carga rápida, el cubo y el cable deben soportar el mismo estándar, por ejemplo Power Delivery.',
+  'Audífonos y parlantes': 'Compara la autonomía de la batería, la conexión (Bluetooth o cable) y si trae micrófono para llamadas. En parlantes, fíjate en la potencia en vatios y en la resistencia al agua si se van a usar al aire libre.',
+  'Accesorios': 'Confirma que el accesorio sirva para el tamaño del celular o la tablet y el tipo de montaje que necesitas: pinza, ventosa o magnético. En iluminación y trípodes, revisa la altura máxima y cómo se alimentan.',
+  'Computación': 'Elige entre conexión inalámbrica (receptor USB o Bluetooth) y por cable, y confirma los puertos del computador (USB-A, USB-C o HDMI) antes de comprar hubs, adaptadores y cables.',
+  'Smartwatch': 'Confirma que el reloj sea compatible con Android o con iPhone, cuánto dura la batería y qué funciones trae: notificaciones, llamadas, medición de actividad o GPS.',
+  'Power bank y tomas': 'La capacidad se mide en mAh, y la carga que entrega en la práctica es menor por las pérdidas de conversión. Revisa también la potencia de salida y los puertos. Para viajar en avión, las aerolíneas suelen limitar el tamaño de las baterías que se llevan en cabina.',
+  'Herramientas': 'Para soldar en placas, elige flux y pasta según la temperatura de trabajo y el tipo de componente. Para pegar pantallas y tapas, usa adhesivos hechos para electrónica, que no dañan los módulos.',
+  'Celulares': 'Compara memoria RAM, almacenamiento, batería y cámara según el uso, y confirma que el equipo funcione con las bandas de los operadores de Colombia.'
+};
+
 // ---------- piezas comunes ----------
 const waLink = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
 const CATS = [...new Set(PRODUCTOS.map(p => p.categoria))];
@@ -140,6 +152,7 @@ function pie() {
   <div class="cont pie-bajo">© ${new Date().getFullYear()} ${MARCA} · ${EMPRESA.razon} · NIT ${EMPRESA.nit}. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
 </footer>
 <script src="/assets/js/consentimiento.js?v=1" defer></script>
+<script src="/assets/js/medicion.js?v=1" defer></script>
 </body>
 </html>
 `;
@@ -233,6 +246,11 @@ ${subs.map(s => `<section class="cont cat-bloque" id="${slug(s)}" aria-labelledb
   <h2 id="t-${slug(s)}">${esc(s)}</h2>
   <ul class="rejilla">${prods.filter(p => p.subcategoria === s).map(tarjeta).join('')}</ul>
 </section>`).join('\n')}
+${CAT_GUIA[cat] ? `<section class="cont cat-bloque cat-guia" aria-labelledby="t-guia">
+  <h2 id="t-guia">Cómo elegir: ${esc(cat.toLowerCase())}</h2>
+  <p>${CAT_GUIA[cat]}</p>
+  <p>Si tienes dudas sobre compatibilidad, <a href="${waLink(`Hola, tengo una duda sobre ${cat}`)}" target="_blank" rel="noopener">escríbenos por WhatsApp</a> antes de pedir.</p>
+</section>` : ''}
 ` + pie();
 }
 
@@ -295,10 +313,14 @@ fs.writeFileSync(path.join(RAIZ, 'vercel.json'), JSON.stringify(vercel, null, 2)
 fs.writeFileSync(fUrls, JSON.stringify({ ...previas, ...actuales }, null, 1) + '\n');
 
 // Sitemap
+const porUrl = Object.fromEntries(PRODUCTOS.map(p => [urlProd(p), p]));
 const urls = [['/', '1.0'], ...CATS.map(c => [urlCat(c), '0.8']), ...PRODUCTOS.map(p => [urlProd(p), '0.6']), ...LEGAL.map(l => ['/legal/' + l.slug, '0.3'])];
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map(([u, pr]) => `  <url><loc>${SITIO}${u}</loc><lastmod>${HOY}</lastmod><priority>${pr}</priority></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${urls.map(([u, pr]) => {
+  const p = porUrl[u]; // las fichas de producto llevan su foto, para Google Imágenes
+  return `  <url><loc>${SITIO}${u}</loc><lastmod>${HOY}</lastmod><priority>${pr}</priority>${p ? `<image:image><image:loc>${esc(imgAbs(p))}</image:loc></image:image>` : ''}</url>`;
+}).join('\n')}
 </urlset>
 `);
 

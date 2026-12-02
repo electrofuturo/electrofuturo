@@ -146,7 +146,7 @@ ${empresaBloque}
 </ol>
 <p>Puedes seguir tu pedido en <a href="/cuenta">Seguimiento de mi pedido</a>.</p>
 <h2>5. Pagos</h2>
-<p>Con clientes nuevos trabajamos con pago anticipado por transferencia. Con clientes que ya tienen historial de pedidos podemos acordar contra entrega o plazo, según el volumen. No guardamos datos de tarjetas ni claves bancarias. ${pend('listar los medios de pago aceptados (bancos, Nequi, Daviplata, otros)')}</p>
+<p>Con clientes nuevos trabajamos con pago anticipado por transferencia. Con clientes que ya tienen historial de pedidos podemos acordar contra entrega o plazo, según el volumen. Medios de pago: Bre-B con llave o QR desde cualquier banco, y transferencia o QR a Bancolombia o Lulo Bank. No guardamos datos de tarjetas ni claves bancarias.</p>
 <h2>6. Envíos y entregas</h2>
 <p>Las condiciones están en la página de <a href="/legal/envios">envíos y entregas</a>.</p>
 <h2 id="retracto">7. Derecho de retracto</h2>

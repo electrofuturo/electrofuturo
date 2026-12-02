@@ -170,3 +170,5 @@ mark.pend{background:#FFF3B0;color:#5C4A00;padding:0 3px;border-radius:4px}
   .legal-datos dd{margin-bottom:8px}
   .legal-tabla th,.legal-tabla td{padding:8px}
 }
+.cat-guia{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:18px 22px;margin-bottom:8px}
+.cat-guia p{margin:0 0 8px;max-width:75ch}

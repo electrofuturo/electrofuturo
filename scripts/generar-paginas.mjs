@@ -92,6 +92,8 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canon
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/paginas.css?v=${VCSS}">
 ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
@@ -169,14 +171,21 @@ function tarjeta(p) {
 }
 
 // ---------- página de producto ----------
+const NOMBRE_REPETIDO = (() => {
+  const n = new Map(), base = x => recorta(x.nombre, 60 - (' | ' + MARCA).length);
+  PRODUCTOS.forEach(x => n.set(base(x), (n.get(base(x)) || 0) + 1));
+  return new Set([...n].filter(([, c]) => c > 1).map(([k]) => k));
+})();
 function paginaProducto(p) {
   const cat = p.categoria;
   const ruta = [{ nombre: 'Inicio', url: '/' }, { nombre: cat, url: urlCat(cat) }, { nombre: p.nombre, url: urlProd(p) }];
   const specs = Object.entries(p.specs || {});
   const resumen = specs.slice(0, 2).map(([k, v]) => `${k.toLowerCase()} ${v}`).join(', ');
-  const titulo = `${recorta(p.nombre, 60 - (' | ' + MARCA).length)} | ${MARCA}`;
+  // Productos con el mismo nombre (otro color o versión): el SKU hace único el título y la descripción
+  const sku = NOMBRE_REPETIDO.has(recorta(p.nombre, 60 - (' | ' + MARCA).length)) ? ' · ' + p.sku : '';
+  const titulo = `${recorta(p.nombre, 60 - (sku + ' | ' + MARCA).length)}${sku} | ${MARCA}`;
   const conMarca = p.marca && p.marca !== 'Genérico' && !p.nombre.toLowerCase().includes(p.marca.toLowerCase()) ? ' ' + p.marca : '';
-  const desc = encaja([recorta(`${p.nombre}${conMarca} al por mayor en Ibagué.`, 150), resumen && resumen[0].toUpperCase() + resumen.slice(1) + '.',
+  const desc = encaja([recorta(`${p.nombre}${conMarca}${sku ? ' (' + p.sku + ')' : ''} al por mayor en Ibagué.`, 150), resumen && resumen[0].toUpperCase() + resumen.slice(1) + '.',
     p.precio ? 'Precio ' + pesos(p.precio) + '.' : 'Cotiza por WhatsApp.', 'Despacho el mismo día.', 'Envíos a toda Colombia.'], 160);
   const prod = {
     '@context': 'https://schema.org', '@type': 'Product', name: p.nombre, sku: p.sku, image: [imgAbs(p)],

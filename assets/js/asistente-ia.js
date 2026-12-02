@@ -104,7 +104,7 @@
     ocultarAsesorViejo();
     root = document.createElement('div'); root.className = 'efa-root';
     root.innerHTML =
-      '<button class="efa-fab" type="button" aria-label="Abrir asesor">' + ICO.chat + '<span class="efa-txt">¿Te ayudo a elegir?</span><span class="efa-punto" aria-hidden="true"></span></button>' +
+      '<button class="efa-fab" type="button" aria-label="¿Te ayudo a elegir? Abrir asesor">' + ICO.chat + '<span class="efa-txt">¿Te ayudo a elegir?</span><span class="efa-punto" aria-hidden="true"></span></button>' +
       '<section class="efa-panel" role="dialog" aria-label="Asesor Electro Futuro" aria-modal="false">' +
         '<header class="efa-cab"><div class="efa-av">' + ICO.rayo + '</div><div><h2>Asesor Electro Futuro</h2><p>Precios y disponibilidad del catálogo actual</p></div>' +
         '<button class="efa-cerrar" type="button" aria-label="Cerrar asesor">' + ICO.x + '</button></header>' +

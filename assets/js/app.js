@@ -109,7 +109,7 @@ function modulosDe(nombre) {
 const slugUrl = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const urlProducto = p => '/producto/' + slugUrl(p.nombre) + '-' + slugUrl(p.sku);
 function foto(p) {
-  if (p.imagen) return `<img src="${p.imagen}" alt="${esc(p.nombre)}" loading="lazy" decoding="async">`;
+  if (p.imagen) return `<img src="${p.imagen}" width="400" height="360" alt="${esc(p.nombre)}" loading="lazy" decoding="async">`;
   return '';
 }
 /* Tarjeta de datos para las referencias sin fotografía:
@@ -240,12 +240,23 @@ function filtrar() {
   if (estado.orden === 'relevancia')  l.sort((a, b) => (b.imagen ? 1 : 0) - (a.imagen ? 1 : 0));
   return l;
 }
-function pintarCatalogo() {
+// Se pintan 24 tarjetas y el resto con "Ver más": pintar las 309 de una vez dejaba la página lenta en celular.
+const PASO_CATALOGO = 24;
+let mostrarCatalogo = PASO_CATALOGO;
+function pintarCatalogo(mas = false) {
   const cont = $('#grid-catalogo');
   if (!cont) return;
+  mostrarCatalogo = mas ? mostrarCatalogo + PASO_CATALOGO : PASO_CATALOGO;
   const l = filtrar();
   $('#conteo').textContent = `${l.length} de ${EF.productos.length} referencias`;
-  cont.innerHTML = l.length ? l.map(cardProducto).join('')
+  const verMas = $('#ver-mas');
+  if (verMas) {
+    const faltan = l.length - mostrarCatalogo;
+    verMas.hidden = faltan <= 0;
+    verMas.textContent = `Ver más productos (${faltan} más)`;
+  }
+  if (mas) { cont.insertAdjacentHTML('beforeend', l.slice(mostrarCatalogo - PASO_CATALOGO, mostrarCatalogo).map(cardProducto).join('')); return; }
+  cont.innerHTML = l.length ? l.slice(0, mostrarCatalogo).map(cardProducto).join('')
     : `<div class="vacio" style="grid-column:1/-1">
          <h3>Sin resultados para esa búsqueda</h3>
          <p>Prueba con el nombre del equipo (ej. «Redmi Note 13»), la marca o el código SKU.</p>
@@ -883,6 +894,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#buscar-hero')?.addEventListener('keydown', e => {
     if (e.key === 'Enter') irAlCatalogo({ q: e.target.value });
   });
+  $('#ver-mas')?.addEventListener('click', () => pintarCatalogo(true));
   $('#orden')?.addEventListener('change', e => { estado.orden = e.target.value; pintarCatalogo(); });
   /* --- Asistente --- */
   $('#ia-input')?.addEventListener('keydown', e => {

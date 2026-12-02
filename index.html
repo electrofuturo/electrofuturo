@@ -28,10 +28,14 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/img/marca/icono-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/estilos.css?v=17">
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Inter';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/inter.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/poppins-500.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/poppins-600.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/poppins-700.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/jetbrains-mono.woff2) format('woff2')}</style>
+<link rel="stylesheet" href="assets/css/estilos.css?v=18">
 <link rel="stylesheet" href="assets/css/chips-cat.css?v=16">
 <link rel="stylesheet" href="assets/css/glass.css?v=11">
 <link rel="preload" as="image" href="assets/img/hero/seq/d/001.webp?v=2" media="(min-width: 768px)">
@@ -60,7 +64,7 @@
 <nav class="nav" id="nav">
   <div class="nav-top">
     <a href="#top" class="logo" aria-label="Electrofuturo, inicio">
-      <img src="assets/img/marca/logo-nav.webp" alt="Electrofuturo">
+      <img width="800" height="100" src="assets/img/marca/logo-nav.webp" alt="Electrofuturo">
     </a>
     <div class="nav-acciones">
       <a class="nav-ic nav-wa" href="#" data-wa target="_blank" rel="noopener"
@@ -76,7 +80,7 @@
       </a>
     </div>
   </div>
-  <div class="nav-pills" id="nav-pills" role="tablist" aria-label="Secciones">
+  <div class="nav-pills" id="nav-pills">
       <a class="pill-nav activa" href="#top" data-sec="inicio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8"/><path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/></svg><span>Inicio</span></a>
       <a class="pill-nav" href="#catalogo" data-sec="catalogo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></svg><span>Catálogo</span></a>
       <a class="pill-nav" href="#cotizador" data-sec="cotizador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><span>Cotizar</span></a>
@@ -118,7 +122,7 @@
       </div>
     </div>
     <div class="hv-toque" id="hv-toque" aria-hidden="true">
-      <img src="assets/img/marca/logo-footer.webp" alt="">
+      <img width="800" height="100" src="assets/img/marca/logo-footer.webp" alt="">
       <span>Smart Technology</span>
     </div>
     <div class="hv-pista" aria-hidden="true"><i></i>Desliza</div>
@@ -141,7 +145,7 @@
 <!-- ======================= 5. CATEGORÍAS ======================= -->
 <section class="seccion" id="categorias">
   <div class="wrap">
-    <div class="tec tec-cat" aria-hidden="true" style="--pos:50% 50%"><img src="assets/img/cat-audifonos_y_parlantes.webp" alt="" loading="lazy"></div>
+    <div class="tec tec-cat" aria-hidden="true" style="--pos:50% 50%"><img width="1400" height="600" src="assets/img/cat-audifonos_y_parlantes.webp" alt="" loading="lazy"></div>
     <div class="seccion-head reveal">
       <div>
         <p class="eyebrow">Nuestro catálogo</p>
@@ -151,21 +155,21 @@
       <button class="btn btn-linea btn-sm" data-ir-q="">Ver todo <span class="fl">→</span></button>
     </div>
     <div class="efcat-grid reveal">
-      <button class="efcat-card" data-ir-cat="Cargadores y cables"><img src="assets/img/cat-cargadores_y_cables.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Cargadores y cables</h3><span class="efcat-cnt" data-conteo="Cargadores y cables">—</span></div></button>
-      <button class="efcat-card" data-ir-cat="Audífonos y parlantes"><img src="assets/img/cat-audifonos_y_parlantes.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Audífonos y parlantes</h3><span class="efcat-cnt" data-conteo="Audífonos y parlantes">—</span></div></button>
-      <button class="efcat-card" data-ir-cat="Accesorios"><img src="assets/img/cat-accesorios.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Accesorios</h3><span class="efcat-cnt" data-conteo="Accesorios">—</span></div></button>
-      <button class="efcat-card" data-ir-cat="Herramientas"><img src="assets/img/cat-herramientas.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Herramientas de taller</h3><span class="efcat-cnt" data-conteo="Herramientas">—</span></div></button>
-      <button class="efcat-card" data-ir-cat="Computación"><img src="assets/img/cat-computacion.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Computación</h3><span class="efcat-cnt" data-conteo="Computación">—</span></div></button>
-      <button class="efcat-card" data-ir-cat="Smartwatch"><img src="assets/img/cat-smartwatch.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Smartwatch</h3><span class="efcat-cnt" data-conteo="Smartwatch">—</span></div></button>
-      <button class="efcat-card" data-ir-cat="Power bank y tomas"><img src="assets/img/cat-power_bank_y_tomas.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Power bank y tomas</h3><span class="efcat-cnt" data-conteo="Power bank y tomas">—</span></div></button>
-      <button class="efcat-card" data-ir-cat="Celulares"><img src="assets/img/cat-celulares.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Celulares</h3><span class="efcat-cnt" data-conteo="Celulares">—</span></div></button>
+      <button class="efcat-card" data-ir-cat="Cargadores y cables"><img width="1400" height="600" src="assets/img/cat-cargadores_y_cables.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Cargadores y cables</h3><span class="efcat-cnt" data-conteo="Cargadores y cables">—</span></div></button>
+      <button class="efcat-card" data-ir-cat="Audífonos y parlantes"><img width="1400" height="600" src="assets/img/cat-audifonos_y_parlantes.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Audífonos y parlantes</h3><span class="efcat-cnt" data-conteo="Audífonos y parlantes">—</span></div></button>
+      <button class="efcat-card" data-ir-cat="Accesorios"><img width="1400" height="600" src="assets/img/cat-accesorios.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Accesorios</h3><span class="efcat-cnt" data-conteo="Accesorios">—</span></div></button>
+      <button class="efcat-card" data-ir-cat="Herramientas"><img width="1400" height="600" src="assets/img/cat-herramientas.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Herramientas de taller</h3><span class="efcat-cnt" data-conteo="Herramientas">—</span></div></button>
+      <button class="efcat-card" data-ir-cat="Computación"><img width="1400" height="600" src="assets/img/cat-computacion.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Computación</h3><span class="efcat-cnt" data-conteo="Computación">—</span></div></button>
+      <button class="efcat-card" data-ir-cat="Smartwatch"><img width="1400" height="600" src="assets/img/cat-smartwatch.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Smartwatch</h3><span class="efcat-cnt" data-conteo="Smartwatch">—</span></div></button>
+      <button class="efcat-card" data-ir-cat="Power bank y tomas"><img width="1400" height="600" src="assets/img/cat-power_bank_y_tomas.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Power bank y tomas</h3><span class="efcat-cnt" data-conteo="Power bank y tomas">—</span></div></button>
+      <button class="efcat-card" data-ir-cat="Celulares"><img width="1400" height="600" src="assets/img/cat-celulares.webp" alt="" loading="lazy"><div class="efcat-info"><h3>Celulares</h3><span class="efcat-cnt" data-conteo="Celulares">—</span></div></button>
     </div>
   </div>
 </section>
 <!-- ======================= 6. GALERÍA DEL LOCAL ======================= -->
 <section class="galeria" aria-label="Nuestro local">
   <div class="wrap">
-    <div class="tec tec-gal" aria-hidden="true" style="--pos:50% 50%"><img src="assets/img/cat-smartwatch.webp" alt="" loading="lazy"></div>
+    <div class="tec tec-gal" aria-hidden="true" style="--pos:50% 50%"><img width="1400" height="600" src="assets/img/cat-smartwatch.webp" alt="" loading="lazy"></div>
     <div class="seccion-head reveal">
       <div>
         <p class="eyebrow">Nuestro local</p>
@@ -176,24 +180,24 @@
   </div>
   <div class="carrusel3d" id="carrusel3d">
     <div class="anillo">
-      <button type="button" class="gal-foto" style="--i:0" data-full="assets/img/local/tienda-v-1440.webp" aria-label="Ver foto: Tienda"><img src="assets/img/local/tienda-v-720.webp" alt="Tienda de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" style="--i:1" data-full="assets/img/local/tecnico-v-1440.webp" aria-label="Ver foto: Servicio técnico"><img src="assets/img/local/tecnico-v-720.webp" alt="Servicio técnico de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" style="--i:2" data-full="assets/img/local/marcas-v-1440.webp" aria-label="Ver foto: Marcas aliadas"><img src="assets/img/local/marcas-v-720.webp" alt="Marcas aliadas de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" style="--i:3" data-full="assets/img/local/laboratorio-v-1440.webp" aria-label="Ver foto: Laboratorio"><img src="assets/img/local/laboratorio-v-720.webp" alt="Laboratorio de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" style="--i:4" data-full="assets/img/local/fundas-v-1440.webp" aria-label="Ver foto: Fundas y cases"><img src="assets/img/local/fundas-v-720.webp" alt="Fundas y cases de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" style="--i:5" data-full="assets/img/local/certificados-v-1440.webp" aria-label="Ver foto: Certificaciones"><img src="assets/img/local/certificados-v-720.webp" alt="Certificaciones de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" style="--i:6" data-full="assets/img/local/publifuturo-v-1440.webp" aria-label="Ver foto: Sala PubliFuturo"><img src="assets/img/local/publifuturo-v-720.webp" alt="Sala PubliFuturo de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" style="--i:7" data-full="assets/img/local/bodega-v-1440.webp" aria-label="Ver foto: Bodega"><img src="assets/img/local/bodega-v-720.webp" alt="Bodega de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" style="--i:0" data-full="assets/img/local/tienda-v-1440.webp" aria-label="Ver foto: Tienda"><img width="720" height="960" src="assets/img/local/tienda-v-720.webp" alt="Tienda de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" style="--i:1" data-full="assets/img/local/tecnico-v-1440.webp" aria-label="Ver foto: Servicio técnico"><img width="720" height="960" src="assets/img/local/tecnico-v-720.webp" alt="Servicio técnico de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" style="--i:2" data-full="assets/img/local/marcas-v-1440.webp" aria-label="Ver foto: Marcas aliadas"><img width="720" height="960" src="assets/img/local/marcas-v-720.webp" alt="Marcas aliadas de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" style="--i:3" data-full="assets/img/local/laboratorio-v-1440.webp" aria-label="Ver foto: Laboratorio"><img width="720" height="960" src="assets/img/local/laboratorio-v-720.webp" alt="Laboratorio de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" style="--i:4" data-full="assets/img/local/fundas-v-1440.webp" aria-label="Ver foto: Fundas y cases"><img width="720" height="960" src="assets/img/local/fundas-v-720.webp" alt="Fundas y cases de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" style="--i:5" data-full="assets/img/local/certificados-v-1440.webp" aria-label="Ver foto: Certificaciones"><img width="720" height="960" src="assets/img/local/certificados-v-720.webp" alt="Certificaciones de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" style="--i:6" data-full="assets/img/local/publifuturo-v-1440.webp" aria-label="Ver foto: Sala PubliFuturo"><img width="720" height="960" src="assets/img/local/publifuturo-v-720.webp" alt="Sala PubliFuturo de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" style="--i:7" data-full="assets/img/local/bodega-v-1440.webp" aria-label="Ver foto: Bodega"><img width="720" height="960" src="assets/img/local/bodega-v-720.webp" alt="Bodega de Electrofuturo" loading="lazy" decoding="async"></button>
     </div>
   </div>
   <div class="wrap">
     <div class="galeria-grid">
-      <button type="button" class="gal-foto" data-full="assets/img/local/tienda-v-1440.webp" aria-label="Ver foto: Tienda"><img src="assets/img/local/tienda-v-720.webp" alt="Tienda de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" data-full="assets/img/local/tecnico-v-1440.webp" aria-label="Ver foto: Servicio técnico"><img src="assets/img/local/tecnico-v-720.webp" alt="Servicio técnico de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" data-full="assets/img/local/marcas-v-1440.webp" aria-label="Ver foto: Marcas aliadas"><img src="assets/img/local/marcas-v-720.webp" alt="Marcas aliadas de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" data-full="assets/img/local/laboratorio-v-1440.webp" aria-label="Ver foto: Laboratorio"><img src="assets/img/local/laboratorio-v-720.webp" alt="Laboratorio de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" data-full="assets/img/local/fundas-v-1440.webp" aria-label="Ver foto: Fundas y cases"><img src="assets/img/local/fundas-v-720.webp" alt="Fundas y cases de Electrofuturo" loading="lazy" decoding="async"></button>
-      <button type="button" class="gal-foto" data-full="assets/img/local/certificados-v-1440.webp" aria-label="Ver foto: Certificaciones"><img src="assets/img/local/certificados-v-720.webp" alt="Certificaciones de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" data-full="assets/img/local/tienda-v-1440.webp" aria-label="Ver foto: Tienda"><img width="720" height="960" src="assets/img/local/tienda-v-720.webp" alt="Tienda de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" data-full="assets/img/local/tecnico-v-1440.webp" aria-label="Ver foto: Servicio técnico"><img width="720" height="960" src="assets/img/local/tecnico-v-720.webp" alt="Servicio técnico de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" data-full="assets/img/local/marcas-v-1440.webp" aria-label="Ver foto: Marcas aliadas"><img width="720" height="960" src="assets/img/local/marcas-v-720.webp" alt="Marcas aliadas de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" data-full="assets/img/local/laboratorio-v-1440.webp" aria-label="Ver foto: Laboratorio"><img width="720" height="960" src="assets/img/local/laboratorio-v-720.webp" alt="Laboratorio de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" data-full="assets/img/local/fundas-v-1440.webp" aria-label="Ver foto: Fundas y cases"><img width="720" height="960" src="assets/img/local/fundas-v-720.webp" alt="Fundas y cases de Electrofuturo" loading="lazy" decoding="async"></button>
+      <button type="button" class="gal-foto" data-full="assets/img/local/certificados-v-1440.webp" aria-label="Ver foto: Certificaciones"><img width="720" height="960" src="assets/img/local/certificados-v-720.webp" alt="Certificaciones de Electrofuturo" loading="lazy" decoding="async"></button>
     </div>
   </div>
   <dialog class="visor" id="visor" aria-label="Foto del local">
@@ -276,42 +280,42 @@
           <span class="ef-cat-count" id="cnt-todo"></span>
         </button>
         <button class="ef-cat-chip" data-cat-chip="Cargadores y cables" type="button">
-          <span class="ef-cat-ico"><img src="assets/img/cat-cargadores_y_cables.webp" alt="Cargadores" loading="lazy"></span>
+          <span class="ef-cat-ico"><img width="1400" height="600" src="assets/img/cat-cargadores_y_cables.webp" alt="Cargadores" loading="lazy"></span>
           <span class="ef-cat-label">Cargadores</span>
           <span class="ef-cat-count" data-cnt="Cargadores y cables"></span>
         </button>
         <button class="ef-cat-chip" data-cat-chip="Accesorios" type="button">
-          <span class="ef-cat-ico"><img src="assets/img/cat-accesorios.webp" alt="Accesorios" loading="lazy"></span>
+          <span class="ef-cat-ico"><img width="1400" height="600" src="assets/img/cat-accesorios.webp" alt="Accesorios" loading="lazy"></span>
           <span class="ef-cat-label">Accesorios</span>
           <span class="ef-cat-count" data-cnt="Accesorios"></span>
         </button>
         <button class="ef-cat-chip" data-cat-chip="Audífonos y parlantes" type="button">
-          <span class="ef-cat-ico"><img src="assets/img/cat-audifonos_y_parlantes.webp" alt="Audio" loading="lazy"></span>
+          <span class="ef-cat-ico"><img width="1400" height="600" src="assets/img/cat-audifonos_y_parlantes.webp" alt="Audio" loading="lazy"></span>
           <span class="ef-cat-label">Audio</span>
           <span class="ef-cat-count" data-cnt="Audífonos y parlantes"></span>
         </button>
         <button class="ef-cat-chip" data-cat-chip="Power bank y tomas" type="button">
-          <span class="ef-cat-ico"><img src="assets/img/cat-power_bank_y_tomas.webp" alt="Power bank" loading="lazy"></span>
+          <span class="ef-cat-ico"><img width="1400" height="600" src="assets/img/cat-power_bank_y_tomas.webp" alt="Power bank" loading="lazy"></span>
           <span class="ef-cat-label">Power bank</span>
           <span class="ef-cat-count" data-cnt="Power bank y tomas"></span>
         </button>
         <button class="ef-cat-chip" data-cat-chip="Smartwatch" type="button">
-          <span class="ef-cat-ico"><img src="assets/img/cat-smartwatch.webp" alt="Smartwatch" loading="lazy"></span>
+          <span class="ef-cat-ico"><img width="1400" height="600" src="assets/img/cat-smartwatch.webp" alt="Smartwatch" loading="lazy"></span>
           <span class="ef-cat-label">Smartwatch</span>
           <span class="ef-cat-count" data-cnt="Smartwatch"></span>
         </button>
         <button class="ef-cat-chip" data-cat-chip="Computación" type="button">
-          <span class="ef-cat-ico"><img src="assets/img/cat-computacion.webp" alt="Computación" loading="lazy"></span>
+          <span class="ef-cat-ico"><img width="1400" height="600" src="assets/img/cat-computacion.webp" alt="Computación" loading="lazy"></span>
           <span class="ef-cat-label">Computación</span>
           <span class="ef-cat-count" data-cnt="Computación"></span>
         </button>
         <button class="ef-cat-chip" data-cat-chip="Herramientas" type="button">
-          <span class="ef-cat-ico"><img src="assets/img/cat-herramientas.webp" alt="Herramientas" loading="lazy"></span>
+          <span class="ef-cat-ico"><img width="1400" height="600" src="assets/img/cat-herramientas.webp" alt="Herramientas" loading="lazy"></span>
           <span class="ef-cat-label">Herramientas</span>
           <span class="ef-cat-count" data-cnt="Herramientas"></span>
         </button>
         <button class="ef-cat-chip" data-cat-chip="Celulares" type="button">
-          <span class="ef-cat-ico"><img src="assets/img/cat-celulares.webp" alt="Celulares" loading="lazy"></span>
+          <span class="ef-cat-ico"><img width="1400" height="600" src="assets/img/cat-celulares.webp" alt="Celulares" loading="lazy"></span>
           <span class="ef-cat-label">Celulares</span>
           <span class="ef-cat-count" data-cnt="Celulares"></span>
         </button>
@@ -334,6 +338,7 @@
     </div>
     <div class="chips" id="chips"></div>
     <div class="grid-catalogo" id="grid-catalogo"></div>
+    <div class="ver-mas-wrap"><button type="button" class="btn btn-linea" id="ver-mas" hidden>Ver más productos</button></div>
   </div>
 </div>
 <!-- app.js lee #f-disponibles al pintar; los filtros laterales ya no se muestran -->
@@ -400,9 +405,9 @@
       <h2 class="titulo-xl">Cómo funciona tu pedido</h2>
       <p style="color:rgba(255,255,255,.7);margin:12px 0 0;max-width:54ch">De la búsqueda al despacho, sin llamadas para confirmar precios.</p>
       <div class="pasos-g">
-        <div class="paso-g glass"><div class="num grad-txt">01</div><h4>Arma tu lista</h4><p>Busca por modelo o código, agrega lo que necesitas y el carrito calcula el descuento por volumen automáticamente.</p></div>
-        <div class="paso-g glass"><div class="num grad-txt">02</div><h4>Envía por WhatsApp</h4><p>Completas nombre, ciudad y forma de entrega. El pedido llega con códigos, cantidades y total ya escritos.</p></div>
-        <div class="paso-g glass"><div class="num grad-txt">03</div><h4>Confirmamos y despachamos</h4><p>Verificamos disponibilidad, te damos el valor del envío y despachamos el mismo día si es antes de las 3 p.m.</p></div>
+        <div class="paso-g glass"><div class="num grad-txt">01</div><h3>Arma tu lista</h3><p>Busca por modelo o código, agrega lo que necesitas y el carrito calcula el descuento por volumen automáticamente.</p></div>
+        <div class="paso-g glass"><div class="num grad-txt">02</div><h3>Envía por WhatsApp</h3><p>Completas nombre, ciudad y forma de entrega. El pedido llega con códigos, cantidades y total ya escritos.</p></div>
+        <div class="paso-g glass"><div class="num grad-txt">03</div><h3>Confirmamos y despachamos</h3><p>Verificamos disponibilidad, te damos el valor del envío y despachamos el mismo día si es antes de las 3 p.m.</p></div>
       </div>
       <div class="cifras-g">
         <div class="c glass"><div class="n" data-contar="624">0</div><div class="e">Referencias en línea</div></div>
@@ -416,15 +421,15 @@
 <!-- ======================= DIFERENCIALES ======================= -->
 <section class="seccion" style="padding-top:0">
   <div class="wrap">
-        <div class="tec tec-dif" aria-hidden="true" style="--pos:50% 50%"><img src="assets/img/cat-power_bank_y_tomas.webp" alt="" loading="lazy"></div>
+        <div class="tec tec-dif" aria-hidden="true" style="--pos:50% 50%"><img width="1400" height="600" src="assets/img/cat-power_bank_y_tomas.webp" alt="" loading="lazy"></div>
     <div class="reveal">
       <p class="eyebrow">Por qué comprarnos</p>
       <h2 class="titulo-xl">Construido para quien revende<br>y para quien repara</h2>
       <div class="difs">
-        <div class="dif glass"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div><h4>Referencia verificada</h4><p>Cada pantalla indica el tipo de módulo (SM, CM, AMP, OLED) para que no compres a ciegas.</p></div>
-        <div class="dif glass"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></div><h4>Reposición semanal</h4><p>El catálogo marca lo agotado en tiempo real, no cuando ya hiciste el pedido.</p></div>
-        <div class="dif glass"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div><h4>Precio por volumen</h4><p>5 % de descuento desde 5 unidades y 10 % desde 12, aplicado automáticamente.</p></div>
-        <div class="dif glass"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-3.9A8 8 0 1 1 20 12z"/></svg></div><h4>Pedido en un mensaje</h4><p>Armas la lista aquí y llega a nuestro WhatsApp con códigos, cantidades y total.</p></div>
+        <div class="dif glass"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div><h3>Referencia verificada</h3><p>Cada pantalla indica el tipo de módulo (SM, CM, AMP, OLED) para que no compres a ciegas.</p></div>
+        <div class="dif glass"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></div><h3>Reposición semanal</h3><p>El catálogo marca lo agotado en tiempo real, no cuando ya hiciste el pedido.</p></div>
+        <div class="dif glass"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div><h3>Precio por volumen</h3><p>5 % de descuento desde 5 unidades y 10 % desde 12, aplicado automáticamente.</p></div>
+        <div class="dif glass"><div class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.9 7L4 20l1.1-3.9A8 8 0 1 1 20 12z"/></svg></div><h3>Pedido en un mensaje</h3><p>Armas la lista aquí y llega a nuestro WhatsApp con códigos, cantidades y total.</p></div>
       </div>
     </div>
   </div>
@@ -471,7 +476,7 @@
 <section class="seccion nieve" id="academy">
   <div class="wrap">
     <div class="efa-head reveal">
-      <img src="assets/img/marca/logo-academy.webp" alt="Electrofuturo Academy">
+      <img width="900" height="178" src="assets/img/marca/logo-academy.webp" alt="Electrofuturo Academy">
       <h2>Formación técnica en el taller</h2>
       <p>Cursos <strong>presenciales</strong> dictados por la <strong>Fundación PubliFuturo Colombia</strong>,
          con práctica sobre los <strong>equipos, repuestos y casos reales</strong> de Electro Futuro.
@@ -595,7 +600,7 @@
     <div class="ubic-hero reveal">
       <picture>
         <source media="(max-width: 767px)" srcset="assets/img/local/tienda-v-1080.webp">
-        <img src="assets/img/local/fachada-h-1600.webp" srcset="assets/img/local/fachada-h-1600.webp 1600w, assets/img/local/fachada-h-2400.webp 2400w" sizes="(max-width: 1240px) 100vw, 1200px" alt="Fachada de Electrofuturo en el Edificio Belvedere, Ibagué" loading="lazy" decoding="async">
+        <img width="1600" height="1200" src="assets/img/local/fachada-h-1600.webp" srcset="assets/img/local/fachada-h-1600.webp 1600w, assets/img/local/fachada-h-2400.webp 2400w" sizes="(max-width: 1240px) 100vw, 1200px" alt="Fachada de Electrofuturo en el Edificio Belvedere, Ibagué" loading="lazy" decoding="async">
       </picture>
       <div>
         <p class="eyebrow">Ubicación y contacto</p>
@@ -606,29 +611,29 @@
     <div class="ubicacion reveal">
       <div class="ubic-datos">
         <div class="ubic-card">
-          <h5>Pedidos y asesoría</h5>
+          <h3>Pedidos y asesoría</h3>
           <div class="dato">313 413 5751</div>
           <p>Te confirmamos disponibilidad y valor de envío al momento.</p>
           <a class="enl" href="#" data-wa target="_blank" rel="noopener">Escribir por WhatsApp →</a>
         </div>
         <div class="ubic-card">
-          <h5>Asesora comercial</h5>
+          <h3>Asesora comercial</h3>
           <div class="dato">313 215 7690</div>
           <a class="enl" href="https://wa.me/573132157690" target="_blank" rel="noopener">WhatsApp asesora →</a>
         </div>
         <div class="ubic-card">
-          <h5>Gerencia</h5>
+          <h3>Gerencia</h3>
           <div class="dato">313 255 4289</div>
           <a class="enl" href="https://wa.me/573132554289" target="_blank" rel="noopener">WhatsApp gerente →</a>
         </div>
         <div class="ubic-card">
-          <h5>Dirección y horario</h5>
+          <h3>Dirección y horario</h3>
           <div class="dato" style="font-size:.98rem">Cra. 6 #18-49, Local 3</div>
           <p>Edificio Belvedere · Ibagué, Tolima.<br>L–V 8 a.m. – 6 p.m. · Sáb 8 a.m. – 2 p.m.</p>
           <a class="enl" href="https://www.google.com/maps/dir//Edificio+Belvedere,+Cra.+6+%2318-49,+Ibagu%C3%A9,+Tolima/@4.4418993,-75.2128882,14z/data=!4m8!4m7!1m0!1m5!1m1!1s0x8e38c48e32a963fb:0xba5383d384cbc766!2m2!1d-75.2335501!2d4.4430875" target="_blank" rel="noopener">Cómo llegar en Google Maps →</a>
         </div>
         <div class="ubic-card">
-          <h5>Correo</h5>
+          <h3>Correo</h3>
           <div class="dato" style="font-size:.95rem;word-break:break-all">electrofuturo1hora@gmail.com</div>
           <a class="enl" href="mailto:electrofuturo1hora@gmail.com">Escribir un correo →</a>
         </div>
@@ -661,7 +666,7 @@
     <div class="footer-grid">
       <div>
         <div class="logo oscuro" style="margin-bottom:16px">
-          <img src="assets/img/marca/logo-footer.webp" alt="Electrofuturo" style="height:26px">
+          <img width="800" height="100" src="assets/img/marca/logo-footer.webp" alt="Electrofuturo" style="height:26px">
         </div>
         <p style="max-width:36ch;margin:0">Smart Technology. Distribución mayorista de accesorios, repuestos y computación desde Ibagué, con envíos a toda Colombia.</p>
         <div class="redes">
@@ -671,7 +676,7 @@
         </div>
       </div>
       <div>
-        <h5>Catálogo</h5>
+        <h2>Catálogo</h2>
         <ul>
           <li><a href="/categoria/cargadores-y-cables">Cargadores y cables</a></li>
           <li><a href="/categoria/audifonos-y-parlantes">Audífonos y parlantes</a></li>
@@ -684,7 +689,7 @@
         </ul>
       </div>
       <div>
-        <h5>Empresa</h5>
+        <h2>Empresa</h2>
         <ul>
           <li><a href="#cotizador">Cotizar en 3 pasos</a></li>
           <li><a href="#tecnica">Línea técnica</a></li>
@@ -695,7 +700,7 @@
         </ul>
       </div>
       <div>
-        <h5>Legal</h5>
+        <h2>Legal</h2>
         <ul>
           <li><button type="button" class="efp-link" data-efp-abrir>Política de tratamiento de datos</button></li>
           <li><a href="#">Términos y condiciones</a></li>
@@ -1099,7 +1104,12 @@
   }
   medir();addEventListener('resize',function(){medir();if(!quieto)pintar()});
   if(quieto){hero.classList.add('hv-quieto');objetivo=TOQUE;cargar(TOQUE);toque.style.opacity=1;return}
-  for(var c=0;c<6;c++)siguiente();
+  // Primer cuadro y el del toque ya; los otros 188 al primer gesto o 3 s después de cargar, para no trabar el celular al abrir
+  cargar(orden[0]);cargar(orden[1]);k=2;
+  var resto=false,gestos=['scroll','pointerdown','touchstart','keydown','wheel'];
+  function cargarResto(){if(resto)return;resto=true;gestos.forEach(function(g){removeEventListener(g,cargarResto)});for(var c=0;c<6;c++)siguiente()}
+  gestos.forEach(function(g){addEventListener(g,cargarResto,{passive:true})});
+  addEventListener('load',function(){setTimeout(cargarResto,3000)});
   var pend=false;addEventListener('scroll',function(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;pintar()})},{passive:true});
   pintar();
 })();

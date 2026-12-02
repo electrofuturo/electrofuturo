@@ -1,13 +1,18 @@
 /* Páginas de categoría y producto (generadas con scripts/generar-paginas.mjs).
    Mismos colores y tipos de la tienda, en un archivo liviano propio. */
 :root{
-  --cian:#0E93A5;--cian-claro:#19C1D6;--azul:#2456C9;--oscuro:#1B2126;--negro:#0A0F13;
+  --cian:#0B7A89;--cian-claro:#19C1D6;--azul:#2456C9;--oscuro:#1B2126;--negro:#0A0F13;
   --texto:#1F2933;--suave:#52606D;--linea:#E3E8EE;--fondo:#F6F9FC;--blanco:#fff;
   --grad:linear-gradient(135deg,#19C1D6 0%,#0E93A5 55%,#2456C9 130%);
   --radio:18px;--sombra:0 10px 30px rgba(15,35,55,.08);
   --display:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
   --cuerpo:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
 }
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/inter.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/poppins-500.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/poppins-600.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/poppins-700.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/jetbrains-mono.woff2) format('woff2')}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;font:400 1rem/1.6 var(--cuerpo);color:var(--texto);background:var(--fondo)}
@@ -26,8 +31,8 @@ h1,h2,h3{font-family:var(--display);color:var(--oscuro);line-height:1.15;letter-
 .cab-nav{display:flex;align-items:center;gap:6px}
 .cab-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;color:var(--texto);text-decoration:none;font-weight:500}
 .cab-nav a:hover{background:#EEF3F7}
-.cab-nav .btn-wa{background:#1FAF5A;color:#fff;font-weight:600}
-.cab-nav .btn-wa:hover{background:#178F49}
+.cab-nav .btn-wa{background:#13843F;color:#fff;font-weight:600}
+.cab-nav .btn-wa:hover{background:#0F6E34}
 
 /* Migas */
 .migas ol{list-style:none;display:flex;flex-wrap:wrap;gap:4px 8px;margin:18px auto 0;padding:0;font-size:.875rem;color:var(--suave)}

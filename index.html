@@ -1,6 +1,7 @@
 <!--
   ELECTRO FUTURO — sitio web (v5 Liquid Glass).
-  Sube TODA la carpeta al repositorio, no solo este archivo.
+  Este archivo es la fuente: se edita directo (ya no se genera con build.js).
+  Las páginas de categoría y producto se generan con: node scripts/generar-paginas.mjs
   Configuración (WhatsApp, Supabase): assets/js/config.js
   Estilos nuevos: assets/css/glass.css (va después de estilos.css y chips-cat.css)
 -->
@@ -9,11 +10,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Electrofuturo — Smart Technology | Repuestos, accesorios y computación al por mayor</title>
-<meta name="description" content="Distribuidor mayorista en Ibagué de accesorios para celular, cargadores, cables, audífonos, computación, herramientas de taller y celulares. Despacho el mismo día antes de las 3 p.m.">
+<title>Accesorios de celular al por mayor en Ibagué | Electrofuturo</title>
+<meta name="description" content="Distribuidor mayorista en Ibagué: accesorios de celular, cargadores, cables, audífonos, computación y herramientas de taller. Despacho el mismo día.">
 <link rel="canonical" href="https://www.electrofuturo.co/">
 <meta name="theme-color" content="#0A0F13">
-<meta property="og:title" content="Electrofuturo — Smart Technology">
+<meta property="og:title" content="Accesorios de celular al por mayor en Ibagué | Electrofuturo">
+<meta property="og:site_name" content="Electrofuturo">
 <meta property="og:description" content="Catálogo mayorista de accesorios, cargadores, audio, computación y herramientas. Envíos a todo Colombia.">
 <meta property="og:url" content="https://www.electrofuturo.co/">
 <meta property="og:locale" content="es_CO">
@@ -31,7 +33,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/estilos.css?v=17">
 <link rel="stylesheet" href="assets/css/chips-cat.css?v=16">
-<link rel="stylesheet" href="assets/css/glass.css?v=10">
+<link rel="stylesheet" href="assets/css/glass.css?v=11">
 <link rel="preload" as="image" href="assets/img/hero/seq/d/001.webp?v=2" media="(min-width: 768px)">
 <link rel="preload" as="image" href="assets/img/hero/seq/m/001.webp?v=2" media="(max-width: 767px)">
 <style>
@@ -39,7 +41,8 @@
 .ef-tab.ef-tab--activa{display:block}
 .ef-tab.ef-tab--activa .reveal{opacity:1!important;transform:none!important;transition:none!important}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Electrofuturo","url":"https://www.electrofuturo.co/","image":"https://www.electrofuturo.co/assets/img/marca/og-electrofuturo.jpg","logo":"https://www.electrofuturo.co/assets/img/marca/icono-512.png","telephone":"+573132157690","address":{"@type":"PostalAddress","streetAddress":"Cra. 6 #18-49, Local 3, Edificio Belvedere","addressLocality":"Ibagué","addressRegion":"Tolima","addressCountry":"CO"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Electrofuturo","url":"https://www.electrofuturo.co/","image":"https://www.electrofuturo.co/assets/img/marca/og-electrofuturo.jpg","logo":"https://www.electrofuturo.co/assets/img/marca/icono-512.png","telephone":"+573132157690","address":{"@type":"PostalAddress","streetAddress":"Cra. 6 #18-49, Local 3, Edificio Belvedere","addressLocality":"Ibagué","addressRegion":"Tolima","addressCountry":"CO"},"@id":"https://www.electrofuturo.co/#tienda","sameAs":["https://www.instagram.com/electrofuturo_/","https://www.facebook.com/electrofuturocolombia","https://www.tiktok.com/@electrofuturocolombia"],"priceRange":"$"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://www.electrofuturo.co/#web","name":"Electrofuturo","url":"https://www.electrofuturo.co/","inLanguage":"es-CO","publisher":{"@id":"https://www.electrofuturo.co/#tienda"}}</script>
 </head>
 <body>
 <div class="orbs" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
@@ -670,11 +673,14 @@
       <div>
         <h5>Catálogo</h5>
         <ul>
-          <li><button data-ir-cat="Herramientas">Herramientas</button></li>
-          <li><button data-ir-cat="Celulares">Celulares</button></li>
-          <li><button data-ir-cat="Cargadores y cables">Cargadores y cables</button></li>
-          <li><button data-ir-cat="Computación">Computación</button></li>
-          <li><button data-ir-q="">Ver todo</button></li>
+          <li><a href="/categoria/cargadores-y-cables">Cargadores y cables</a></li>
+          <li><a href="/categoria/audifonos-y-parlantes">Audífonos y parlantes</a></li>
+          <li><a href="/categoria/accesorios">Accesorios</a></li>
+          <li><a href="/categoria/computacion">Computación</a></li>
+          <li><a href="/categoria/power-bank-y-tomas">Power bank y tomas</a></li>
+          <li><a href="/categoria/smartwatch">Smartwatch</a></li>
+          <li><a href="/categoria/celulares">Celulares</a></li>
+          <li><a href="/categoria/herramientas">Herramientas</a></li>
         </ul>
       </div>
       <div>
@@ -1004,11 +1010,10 @@
 <script src="assets/js/productos.js?v=17"></script>
 <script src="assets/js/datos.js?v=16"></script>
 <script src="assets/js/nube.js?v=16"></script>
-<script src="assets/js/app.js?v=18"></script>
+<script src="assets/js/app.js?v=19"></script>
 <script src="assets/js/extras.js?v=16"></script>
 <script src="assets/js/chips-cat.js?v=16"></script>
 <script src="assets/js/catpage.js?v=1"></script>
-<script src="assets/js/auth.js?v=1"></script>
 <script src="assets/js/asistente-ia.js?v=16" defer></script>
 <script>
 (function(){

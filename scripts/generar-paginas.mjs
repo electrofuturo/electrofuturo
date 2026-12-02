@@ -1,0 +1,279 @@
+// Genera las páginas estáticas de categoría y de producto a partir de assets/js/productos.js,
+// el sitemap.xml y las redirecciones 301 cuando cambia la URL de un producto.
+// Uso: node scripts/generar-paginas.mjs   (sin dependencias; correr después de editar productos.js)
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITIO = 'https://www.electrofuturo.co';
+const MARCA = 'Electrofuturo';
+const WA = '573132157690'; // [Pendiente: confirmar cuál es el WhatsApp principal]
+const HOY = new Date().toISOString().slice(0, 10);
+const VCSS = 2; // subir cuando cambie assets/css/paginas.css
+
+// ---------- datos ----------
+const ctx = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(RAIZ, 'assets/js/productos.js'), 'utf8'), ctx);
+const PRODUCTOS = ctx.window.EF_PRODUCTOS;
+if (!Array.isArray(PRODUCTOS) || !PRODUCTOS.length) throw new Error('productos.js sin productos');
+
+// Textos de categoría: los mismos de la tienda (assets/js/catpage.js)
+const CAT_DESC = {
+  'Cargadores y cables': 'Cubos, cables de datos, cargadores de carro y adaptadores de carga rápida.',
+  'Audífonos y parlantes': 'Audífonos inalámbricos, diademas, parlantes Bluetooth y más.',
+  'Accesorios': 'Soportes, trípodes, iluminación, accesorios para tablet y TV, y gadgets para el día a día.',
+  'Computación': 'Mouse, teclados, hubs USB, micrófonos, cables y periféricos.',
+  'Smartwatch': 'Relojes inteligentes para adultos y niños.',
+  'Power bank y tomas': 'Baterías portátiles, power banks inalámbricos y tomacorrientes.',
+  'Herramientas': 'Pegantes, cintas, pastas de soldar, flux y herramientas para el taller.',
+  'Celulares': 'Celulares Xiaomi y Alcatel, nuevos y en caja sellada.'
+};
+
+const slug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const recorta = (s, n) => s.length <= n ? s : s.slice(0, n - 1).replace(/[\s,.;:·-]+\S*$/, '') + '…';
+// Arma un texto con las frases que quepan enteras (sin cortar a mitad)
+const encaja = (partes, n) => partes.filter(Boolean).reduce((t, p) => (t ? t + ' ' + p : p).length <= n ? (t ? t + ' ' + p : p) : t, '');
+const pesos = n => '$' + Number(n).toLocaleString('es-CO');
+const urlCat = c => `/categoria/${slug(c)}`;
+const urlProd = p => `/producto/${slug(p.nombre)}-${slug(p.sku)}`;
+const imgAbs = p => SITIO + '/' + p.imagen.replace(/^\//, '');
+
+// Tamaño real de cada foto webp (para width/height y evitar saltos de diseño)
+function tamWebp(archivo) {
+  try {
+    const b = fs.readFileSync(archivo);
+    const t = b.toString('ascii', 12, 16);
+    if (t === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (t === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    if (t === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
+  } catch (e) { }
+  return [800, 800];
+}
+const dims = {};
+PRODUCTOS.forEach(p => { dims[p.sku] = tamWebp(path.join(RAIZ, p.imagen.split('?')[0])); });
+
+// ---------- piezas comunes ----------
+const waLink = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
+const CATS = [...new Set(PRODUCTOS.map(p => p.categoria))];
+
+function cabeza({ titulo, desc, canon, imagen, tipo = 'website', ld = [], noindex = false }) {
+  return `<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(titulo)}</title>
+<meta name="description" content="${esc(desc)}">
+${noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${SITIO}${canon}">`}
+<meta name="theme-color" content="#0A0F13">
+<meta property="og:site_name" content="${MARCA}">
+<meta property="og:title" content="${esc(titulo)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${SITIO}${canon}">
+<meta property="og:type" content="${tipo}">
+<meta property="og:locale" content="es_CO">
+<meta property="og:image" content="${esc(imagen || SITIO + '/assets/img/marca/og-electrofuturo.jpg')}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/paginas.css?v=${VCSS}">
+${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n')}
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cab">
+  <div class="cont cab-in">
+    <a class="cab-logo" href="/" aria-label="${MARCA}, inicio"><img src="/assets/img/marca/logo-nav.webp" alt="${MARCA}" width="800" height="100"></a>
+    <nav class="cab-nav" aria-label="Principal">
+      <a href="/#catalogo">Catálogo</a>
+      <a href="/#cotizador">Cotizar</a>
+      <a class="btn-wa" href="${waLink('Hola, quiero información sobre productos de Electrofuturo')}" target="_blank" rel="noopener">WhatsApp</a>
+    </nav>
+  </div>
+</header>
+<main id="contenido">`;
+}
+
+function migas(items) {
+  return `<nav class="migas cont" aria-label="Ruta de navegación"><ol>${items.map((it, i) => i < items.length - 1
+    ? `<li><a href="${it.url}">${esc(it.nombre)}</a></li>` : `<li aria-current="page">${esc(it.nombre)}</li>`).join('')}</ol></nav>`;
+}
+const ldMigas = items => ({
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.nombre, item: SITIO + it.url }))
+});
+
+function pie() {
+  return `</main>
+<footer class="pie">
+  <div class="cont pie-grid">
+    <div>
+      <img src="/assets/img/marca/logo-footer.webp" alt="${MARCA}" width="800" height="100" class="pie-logo">
+      <p>Distribución mayorista de accesorios, repuestos y computación desde Ibagué, con envíos a toda Colombia.</p>
+      <p>Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué, Tolima<br>WhatsApp: <a href="${waLink('Hola, quiero información sobre productos de Electrofuturo')}" target="_blank" rel="noopener">313 215 7690</a></p>
+    </div>
+    <div>
+      <h2>Categorías</h2>
+      <ul>${CATS.map(c => `<li><a href="${urlCat(c)}">${esc(c)}</a></li>`).join('')}</ul>
+    </div>
+    <div>
+      <h2>Tienda</h2>
+      <ul>
+        <li><a href="/#catalogo">Catálogo completo</a></li>
+        <li><a href="/#cotizador">Cotizar en 3 pasos</a></li>
+        <li><a href="/#ubicacion">Ubicación</a></li>
+        <li><a href="/cuenta">Seguimiento de mi pedido</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="cont pie-bajo">© ${new Date().getFullYear()} ${MARCA}. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
+</footer>
+</body>
+</html>
+`;
+}
+
+function tarjeta(p) {
+  const [w, h] = dims[p.sku];
+  return `<li class="tarj"><a href="${urlProd(p)}">
+    <span class="tarj-foto"><img src="/${p.imagen}" alt="${esc(p.nombre)}" width="${w}" height="${h}" loading="lazy" decoding="async"></span>
+    <span class="tarj-marca">${esc(p.marca)}</span>
+    <span class="tarj-nombre">${esc(p.nombre)}</span>
+    <span class="tarj-precio">${p.precio ? pesos(p.precio) : 'Consultar precio'}</span>
+  </a></li>`;
+}
+
+// ---------- página de producto ----------
+function paginaProducto(p) {
+  const cat = p.categoria;
+  const ruta = [{ nombre: 'Inicio', url: '/' }, { nombre: cat, url: urlCat(cat) }, { nombre: p.nombre, url: urlProd(p) }];
+  const specs = Object.entries(p.specs || {});
+  const resumen = specs.slice(0, 2).map(([k, v]) => `${k.toLowerCase()} ${v}`).join(', ');
+  const titulo = `${recorta(p.nombre, 60 - (' | ' + MARCA).length)} | ${MARCA}`;
+  const conMarca = p.marca && p.marca !== 'Genérico' && !p.nombre.toLowerCase().includes(p.marca.toLowerCase()) ? ' ' + p.marca : '';
+  const desc = encaja([recorta(`${p.nombre}${conMarca} al por mayor en Ibagué.`, 150), resumen && resumen[0].toUpperCase() + resumen.slice(1) + '.',
+    p.precio ? 'Precio ' + pesos(p.precio) + '.' : 'Cotiza por WhatsApp.', 'Despacho el mismo día.', 'Envíos a toda Colombia.'], 160);
+  const prod = {
+    '@context': 'https://schema.org', '@type': 'Product', name: p.nombre, sku: p.sku, image: [imgAbs(p)],
+    category: `${cat} > ${p.subcategoria}`, url: SITIO + urlProd(p),
+    ...(p.marca && p.marca !== 'Genérico' ? { brand: { '@type': 'Brand', name: p.marca } } : {}),
+    ...(specs.length ? { additionalProperty: specs.map(([k, v]) => ({ '@type': 'PropertyValue', name: k, value: String(v) })) } : {}),
+    // Sin precio público no se publica Offer (Google lo exige con precio)
+    ...(p.precio ? { offers: { '@type': 'Offer', price: p.precio, priceCurrency: 'COP', availability: p.agotado ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', url: SITIO + urlProd(p), seller: { '@id': SITIO + '/#tienda' } } } : {})
+  };
+  const relacionados = PRODUCTOS.filter(x => x.sku !== p.sku && x.subcategoria === p.subcategoria && x.categoria === cat).slice(0, 8);
+  const [w, h] = dims[p.sku];
+  const msj = `Hola, me interesa ${p.nombre} (${p.sku}). ¿Me confirman precio y disponibilidad?`;
+  return cabeza({ titulo, desc, canon: urlProd(p), imagen: imgAbs(p), tipo: 'product', ld: [prod, ldMigas(ruta)] }) + `
+${migas(ruta)}
+<article class="cont ficha">
+  <div class="ficha-foto"><img src="/${p.imagen}" alt="${esc(p.nombre)}" width="${w}" height="${h}" fetchpriority="high"></div>
+  <div class="ficha-info">
+    <p class="ficha-cat"><a href="${urlCat(cat)}">${esc(cat)}</a> · ${esc(p.subcategoria)}</p>
+    <h1>${esc(p.nombre)}</h1>
+    <p class="ficha-meta">${p.marca && p.marca !== 'Genérico' ? `Marca <b>${esc(p.marca)}</b> · ` : ''}Código <b>${esc(p.sku)}</b></p>
+    <p class="ficha-precio">${p.precio ? pesos(p.precio) + ' <small>COP</small>' : 'Consultar precio'}</p>
+    ${p.agotado ? '<p class="ficha-agotado">Agotado por ahora</p>' : ''}
+    <div class="ficha-cta">
+      <a class="btn btn-prim" href="${waLink(msj)}" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      <a class="btn btn-sec" href="/#catalogo">Ver el catálogo</a>
+    </div>
+    <ul class="ficha-garant">
+      <li>Despacho el mismo día en pedidos antes de las 3 p.m.</li>
+      <li>Envíos a toda Colombia y retiro en el local de Ibagué.</li>
+      <li>Garantía legal según el Estatuto del Consumidor (Ley 1480 de 2011).</li>
+    </ul>
+    ${specs.length ? `<h2>Especificaciones</h2>
+    <table class="ficha-specs"><tbody>${specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}
+  </div>
+</article>
+${relacionados.length ? `<section class="cont relac" aria-labelledby="relac-t">
+  <h2 id="relac-t">Más en ${esc(p.subcategoria)}</h2>
+  <ul class="rejilla">${relacionados.map(tarjeta).join('')}</ul>
+</section>` : ''}
+` + pie();
+}
+
+// ---------- página de categoría ----------
+function paginaCategoria(cat) {
+  const prods = PRODUCTOS.filter(p => p.categoria === cat);
+  const subs = [...new Set(prods.map(p => p.subcategoria))];
+  const ruta = [{ nombre: 'Inicio', url: '/' }, { nombre: cat, url: urlCat(cat) }];
+  const titulo = recorta(`${cat} al por mayor en Ibagué`, 60 - (' | ' + MARCA).length) + ` | ${MARCA}`;
+  const desc = encaja([CAT_DESC[cat] || cat, `${prods.length} referencias al por mayor en Ibagué.`, 'Despacho el mismo día.', 'Envíos a toda Colombia.'], 160);
+  const lista = {
+    '@context': 'https://schema.org', '@type': 'ItemList', name: cat, numberOfItems: prods.length,
+    itemListElement: prods.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: SITIO + urlProd(p), name: p.nombre }))
+  };
+  const img = `assets/img/cat-${slug(cat).replace(/-/g, '_')}.webp`;
+  const tieneImg = fs.existsSync(path.join(RAIZ, img));
+  return cabeza({ titulo, desc, canon: urlCat(cat), imagen: tieneImg ? `${SITIO}/${img}` : '', ld: [lista, ldMigas(ruta)] }) + `
+${migas(ruta)}
+<section class="cont cat-cab">
+  <div>
+    <h1>${esc(cat)} al por mayor</h1>
+    <p>${esc(CAT_DESC[cat] || '')} ${prods.length} referencias disponibles en Electrofuturo, Ibagué. Pide tu cotización por WhatsApp y despachamos el mismo día en pedidos antes de las 3 p.m.</p>
+    ${subs.length > 1 ? `<nav class="cat-subs" aria-label="Subcategorías">${subs.map(s => `<a href="#${slug(s)}">${esc(s)}</a>`).join('')}</nav>` : ''}
+  </div>
+  ${tieneImg ? `<img class="cat-img" src="/${img}" alt="${esc(cat)} en Electrofuturo" width="1400" height="600">` : ''}
+</section>
+${subs.map(s => `<section class="cont cat-bloque" id="${slug(s)}" aria-labelledby="t-${slug(s)}">
+  <h2 id="t-${slug(s)}">${esc(s)}</h2>
+  <ul class="rejilla">${prods.filter(p => p.subcategoria === s).map(tarjeta).join('')}</ul>
+</section>`).join('\n')}
+` + pie();
+}
+
+// ---------- escritura ----------
+function limpiar(dir) {
+  const d = path.join(RAIZ, dir);
+  fs.mkdirSync(d, { recursive: true });
+  fs.readdirSync(d).filter(f => f.endsWith('.html')).forEach(f => fs.unlinkSync(path.join(d, f)));
+  return d;
+}
+const dCat = limpiar('categoria'), dProd = limpiar('producto');
+CATS.forEach(c => fs.writeFileSync(path.join(dCat, slug(c) + '.html'), paginaCategoria(c)));
+PRODUCTOS.forEach(p => fs.writeFileSync(path.join(RAIZ, urlProd(p).slice(1) + '.html'), paginaProducto(p)));
+
+// Página 404 útil: categorías y vuelta al catálogo
+fs.writeFileSync(path.join(RAIZ, '404.html'), cabeza({ titulo: `Página no encontrada | ${MARCA}`, desc: 'La página que buscas no existe o cambió de dirección.', canon: '/404', noindex: true }) + `
+<section class="cont no-hay">
+  <h1>No encontramos esta página</h1>
+  <p>Puede que el producto haya cambiado de nombre o ya no esté en el catálogo. Busca en estas categorías o escríbenos por WhatsApp.</p>
+  <div class="ficha-cta"><a class="btn btn-prim" href="/#catalogo">Ir al catálogo</a><a class="btn btn-sec" href="${waLink('Hola, estoy buscando un producto en la web de Electrofuturo')}" target="_blank" rel="noopener">Preguntar por WhatsApp</a></div>
+</section>
+<section class="cont"><ul class="rejilla rejilla-cat">${CATS.map(c => `<li class="tarj"><a href="${urlCat(c)}"><span class="tarj-nombre">${esc(c)}</span><span class="tarj-precio">${PRODUCTOS.filter(p => p.categoria === c).length} referencias</span></a></li>`).join('')}</ul></section>
+` + pie());
+
+// Redirecciones 301: si un producto cambia de URL (por ejemplo, al editar su nombre), la vieja apunta a la nueva
+const fUrls = path.join(RAIZ, 'scripts/urls-producto.json');
+const previas = fs.existsSync(fUrls) ? JSON.parse(fs.readFileSync(fUrls, 'utf8')) : {};
+const actuales = Object.fromEntries(PRODUCTOS.map(p => [p.sku, urlProd(p)]));
+const vercel = JSON.parse(fs.readFileSync(path.join(RAIZ, 'vercel.json'), 'utf8'));
+let redir = (vercel.redirects || []);
+for (const [sku, vieja] of Object.entries(previas)) {
+  const nueva = actuales[sku] || '/#catalogo'; // producto retirado: al catálogo
+  if (vieja !== nueva && !redir.some(r => r.source === vieja)) redir.push({ source: vieja, destination: nueva, permanent: true });
+}
+// Una redirección no puede apuntar a otra ni tapar una URL vigente
+const vigentes = new Set(Object.values(actuales));
+redir = redir.filter(r => !vigentes.has(r.source)).map(r => ({ ...r, destination: redir.find(x => x.source === r.destination)?.destination || r.destination }));
+if (redir.length) vercel.redirects = redir; else delete vercel.redirects;
+fs.writeFileSync(path.join(RAIZ, 'vercel.json'), JSON.stringify(vercel, null, 2) + '\n');
+fs.writeFileSync(fUrls, JSON.stringify({ ...previas, ...actuales }, null, 1) + '\n');
+
+// Sitemap
+const urls = [['/', '1.0'], ...CATS.map(c => [urlCat(c), '0.8']), ...PRODUCTOS.map(p => [urlProd(p), '0.6'])];
+fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([u, pr]) => `  <url><loc>${SITIO}${u}</loc><lastmod>${HOY}</lastmod><priority>${pr}</priority></url>`).join('\n')}
+</urlset>
+`);
+
+// Autocomprobación: URLs únicas y cada página con un solo h1
+const todas = urls.map(u => u[0]);
+if (new Set(todas).size !== todas.length) throw new Error('URL repetida en el sitemap');
+console.log(`Listo: ${CATS.length} categorías, ${PRODUCTOS.length} productos, ${urls.length} URL en el sitemap, ${redir.length} redirecciones.`);

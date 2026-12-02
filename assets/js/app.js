@@ -105,6 +105,9 @@ function modulosDe(nombre) {
   }
   return salida;
 }
+// URL de la ficha estática (la misma que arma scripts/generar-paginas.mjs)
+const slugUrl = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const urlProducto = p => '/producto/' + slugUrl(p.nombre) + '-' + slugUrl(p.sku);
 function foto(p) {
   if (p.imagen) return `<img src="${p.imagen}" alt="${esc(p.nombre)}" loading="lazy" decoding="async">`;
   return '';
@@ -141,7 +144,7 @@ function cardProducto(p) {
     ${visual}
     <div class="prod-cuerpo">
       <div class="sku">${p.sku}</div>
-      <h3 data-ver="${p.sku}">${esc(p.nombre)}</h3>
+      <h3 data-ver="${p.sku}"><a href="${urlProducto(p)}">${esc(p.nombre)}</a></h3>
       <p class="marca-p">${esc(p.marca)} · ${esc(p.subcategoria)}</p>
       <div class="pie"></div>
       <div class="prod-acciones">
@@ -299,6 +302,7 @@ function abrirModal(sku) {
   $('#modal-datos').innerHTML = `
     <div class="breadcrumb">${esc(p.categoria)} · <b>${esc(p.subcategoria)}</b></div>
     <h3>${esc(p.nombre)}</h3>
+    <a class="modal-ficha" href="${urlProducto(p)}">Ver ficha completa →</a>
     <div class="modal-tags">
       <span>${esc(p.marca)}</span>
       ${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join('')}
@@ -770,7 +774,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (t.closest('#carrito-flotante')) return abrirPedido(true);
     if (t.closest('#ir-catalogo')) { abrirPedido(false); return irAlCatalogo({}); }
     const ver = t.closest('[data-ver]');
-    if (ver) return abrirModal(ver.dataset.ver);
+    if (ver) {
+      // El nombre es un enlace a la ficha (para Google); un clic normal abre la vista rápida
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault();
+      return abrirModal(ver.dataset.ver);
+    }
     if (t.closest('#modal-cerrar') || t === $('#modal-fondo')) return cerrarModal();
     const mq = t.closest('[data-mq]');
     if (mq) {

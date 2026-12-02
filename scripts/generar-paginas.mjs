@@ -11,6 +11,7 @@ const SITIO = 'https://www.electrofuturo.co';
 const MARCA = 'Electrofuturo';
 const WA = '573132157690'; // [Pendiente: confirmar cuál es el WhatsApp principal]
 const HOY = new Date().toISOString().slice(0, 10);
+import { PAGINAS as LEGAL, BORRADOR, EMPRESA } from './legal.mjs';
 const VCSS = 2; // subir cuando cambie assets/css/paginas.css
 
 // ---------- datos ----------
@@ -128,9 +129,17 @@ function pie() {
         <li><a href="/cuenta">Seguimiento de mi pedido</a></li>
       </ul>
     </div>
+    <div>
+      <h2>Legal</h2>
+      <ul>${LEGAL.map(l => `<li><a href="/legal/${l.slug}">${l.corto}</a></li>`).join('')}
+        <li><button type="button" class="pie-boton" data-cookies-abrir>Configurar cookies</button></li>
+        <li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>
+      </ul>
+    </div>
   </div>
-  <div class="cont pie-bajo">© ${new Date().getFullYear()} ${MARCA}. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
+  <div class="cont pie-bajo">© ${new Date().getFullYear()} ${MARCA} · ${EMPRESA.razon} · NIT ${EMPRESA.nit}. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
 </footer>
+<script src="/assets/js/consentimiento.js?v=1" defer></script>
 </body>
 </html>
 `;
@@ -227,6 +236,25 @@ ${subs.map(s => `<section class="cont cat-bloque" id="${slug(s)}" aria-labelledb
 ` + pie();
 }
 
+// ---------- páginas legales ----------
+function paginaLegal(l) {
+  const url = '/legal/' + l.slug;
+  const ruta = [{ nombre: 'Inicio', url: '/' }, { nombre: l.titulo, url }];
+  return cabeza({ titulo: `${l.titulo} | ${MARCA}`.length <= 60 ? `${l.titulo} | ${MARCA}` : l.titulo, desc: l.desc, canon: url, ld: [ldMigas(ruta)] }) + `
+${migas(ruta)}
+<div class="cont legal-cont">
+  <article class="legal">
+    <h1>${l.titulo}</h1>
+    ${BORRADOR ? '<p class="borrador" role="note">Borrador pendiente de revisión por un abogado. Lo resaltado en amarillo falta por confirmar.</p>' : ''}
+    ${l.html.trim()}
+  </article>
+  <nav class="legal-nav" aria-label="Documentos legales">
+    <h2>Documentos legales</h2>
+    <ul>${LEGAL.map(o => `<li><a href="/legal/${o.slug}"${o.slug === l.slug ? ' aria-current="page"' : ''}>${o.corto}</a></li>`).join('')}</ul>
+  </nav>
+</div>` + pie();
+}
+
 // ---------- escritura ----------
 function limpiar(dir) {
   const d = path.join(RAIZ, dir);
@@ -234,7 +262,8 @@ function limpiar(dir) {
   fs.readdirSync(d).filter(f => f.endsWith('.html')).forEach(f => fs.unlinkSync(path.join(d, f)));
   return d;
 }
-const dCat = limpiar('categoria'), dProd = limpiar('producto');
+const dCat = limpiar('categoria'), dProd = limpiar('producto'), dLegal = limpiar('legal');
+LEGAL.forEach(l => fs.writeFileSync(path.join(dLegal, l.slug + '.html'), paginaLegal(l)));
 CATS.forEach(c => fs.writeFileSync(path.join(dCat, slug(c) + '.html'), paginaCategoria(c)));
 PRODUCTOS.forEach(p => fs.writeFileSync(path.join(RAIZ, urlProd(p).slice(1) + '.html'), paginaProducto(p)));
 
@@ -266,7 +295,7 @@ fs.writeFileSync(path.join(RAIZ, 'vercel.json'), JSON.stringify(vercel, null, 2)
 fs.writeFileSync(fUrls, JSON.stringify({ ...previas, ...actuales }, null, 1) + '\n');
 
 // Sitemap
-const urls = [['/', '1.0'], ...CATS.map(c => [urlCat(c), '0.8']), ...PRODUCTOS.map(p => [urlProd(p), '0.6'])];
+const urls = [['/', '1.0'], ...CATS.map(c => [urlCat(c), '0.8']), ...PRODUCTOS.map(p => [urlProd(p), '0.6']), ...LEGAL.map(l => ['/legal/' + l.slug, '0.3'])];
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, pr]) => `  <url><loc>${SITIO}${u}</loc><lastmod>${HOY}</lastmod><priority>${pr}</priority></url>`).join('\n')}

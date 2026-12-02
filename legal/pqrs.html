@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peticiones, quejas, reclamos y sugerencias (PQRS)</title>
+<meta name="description" content="Envía a Electrofuturo una petición, queja, reclamo o sugerencia, incluidas garantías y solicitudes sobre tus datos personales. Respondemos en 15 días hábiles.">
+<link rel="canonical" href="https://www.electrofuturo.co/legal/pqrs">
+<meta name="theme-color" content="#0A0F13">
+<meta property="og:site_name" content="Electrofuturo">
+<meta property="og:title" content="Peticiones, quejas, reclamos y sugerencias (PQRS)">
+<meta property="og:description" content="Envía a Electrofuturo una petición, queja, reclamo o sugerencia, incluidas garantías y solicitudes sobre tus datos personales. Respondemos en 15 días hábiles.">
+<meta property="og:url" content="https://www.electrofuturo.co/legal/pqrs">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:image" content="https://www.electrofuturo.co/assets/img/marca/og-electrofuturo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/paginas.css?v=2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://www.electrofuturo.co/"},{"@type":"ListItem","position":2,"name":"Peticiones, quejas, reclamos y sugerencias (PQRS)","item":"https://www.electrofuturo.co/legal/pqrs"}]}</script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="cab">
+  <div class="cont cab-in">
+    <a class="cab-logo" href="/" aria-label="Electrofuturo, inicio"><img src="/assets/img/marca/logo-nav.webp" alt="Electrofuturo" width="800" height="100"></a>
+    <nav class="cab-nav" aria-label="Principal">
+      <a href="/#catalogo">Catálogo</a>
+      <a href="/#cotizador">Cotizar</a>
+      <a class="btn-wa" href="https://wa.me/573132157690?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20productos%20de%20Electrofuturo" target="_blank" rel="noopener">WhatsApp</a>
+    </nav>
+  </div>
+</header>
+<main id="contenido">
+<nav class="migas cont" aria-label="Ruta de navegación"><ol><li><a href="/">Inicio</a></li><li aria-current="page">Peticiones, quejas, reclamos y sugerencias (PQRS)</li></ol></nav>
+<div class="cont legal-cont">
+  <article class="legal">
+    <h1>Peticiones, quejas, reclamos y sugerencias (PQRS)</h1>
+    <p class="borrador" role="note">Borrador pendiente de revisión por un abogado. Lo resaltado en amarillo falta por confirmar.</p>
+    <p>Usa este formulario para cualquier petición, queja, reclamo (incluidas garantías y retracto) o sugerencia, o para ejercer tus derechos sobre tus datos personales. Respondemos en máximo 15 días hábiles. Las consultas sobre datos personales se responden en máximo 10 días hábiles.</p>
+<form class="pqrs" id="pqrs" novalidate data-wa="573132157690" data-correo="electrofuturo1hora@gmail.com">
+  <div class="campo">
+    <label for="pq-tipo">Tipo de solicitud</label>
+    <select id="pq-tipo" required>
+      <option value="">Elige una opción</option>
+      <option>Petición</option><option>Queja</option><option>Reclamo o garantía</option><option>Retracto</option>
+      <option>Sugerencia</option><option>Mis datos personales</option>
+    </select>
+  </div>
+  <div class="campo"><label for="pq-nombre">Nombre completo o negocio</label><input id="pq-nombre" autocomplete="name" required maxlength="120"></div>
+  <div class="campo"><label for="pq-doc">Cédula o NIT</label><input id="pq-doc" inputmode="numeric" required maxlength="20"></div>
+  <div class="campo"><label for="pq-tel">WhatsApp o teléfono</label><input id="pq-tel" type="tel" autocomplete="tel" required maxlength="20"></div>
+  <div class="campo"><label for="pq-correo">Correo (opcional)</label><input id="pq-correo" type="email" autocomplete="email" maxlength="120"></div>
+  <div class="campo"><label for="pq-pedido">Número de pedido o factura (opcional)</label><input id="pq-pedido" maxlength="40"></div>
+  <div class="campo campo-ancho"><label for="pq-msj">Cuéntanos qué pasó o qué necesitas</label><textarea id="pq-msj" rows="5" required maxlength="2000"></textarea></div>
+  <label class="check campo-ancho"><input type="checkbox" id="pq-datos" required>
+    <span>Autorizo a Electrofuturo a tratar mis datos personales para atender esta solicitud, según la <a href="/legal/tratamiento-de-datos">política de tratamiento de datos</a>.</span></label>
+  <p class="pqrs-error campo-ancho" id="pq-error" role="alert" hidden></p>
+  <div class="campo-ancho pqrs-acciones">
+    <button type="submit" class="btn btn-prim">Enviar por WhatsApp</button>
+    <button type="button" class="btn btn-sec" id="pq-correo-btn">Enviar por correo</button>
+  </div>
+</form>
+<div class="pqrs-ok" id="pq-ok" hidden role="status">
+  <h2>Tu solicitud está lista</h2>
+  <p>Tu código de referencia es <b id="pq-radicado"></b>. Guárdalo para hacerle seguimiento. Se abrió WhatsApp o tu correo con el mensaje; solo falta que lo envíes.</p>
+</div>
+<p class="legal-nota">Este formulario no guarda tu información en el sitio: arma el mensaje y lo envías tú por WhatsApp o correo. <mark class="pend">[Pendiente: registro de PQRS con número de radicado en la base de datos, en la Fase 4B]</mark></p>
+<p class="legal-nota">Si no quedas conforme con nuestra respuesta, puedes acudir a la <a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio (www.sic.gov.co)</a>.</p>
+<script src="/assets/js/pqrs.js?v=1" defer></script>
+  </article>
+  <nav class="legal-nav" aria-label="Documentos legales">
+    <h2>Documentos legales</h2>
+    <ul><li><a href="/legal/tratamiento-de-datos">Tratamiento de datos</a></li><li><a href="/legal/aviso-de-privacidad">Aviso de privacidad</a></li><li><a href="/legal/terminos-y-condiciones">Términos y condiciones</a></li><li><a href="/legal/garantias">Garantías</a></li><li><a href="/legal/envios">Envíos y entregas</a></li><li><a href="/legal/cookies">Cookies</a></li><li><a href="/legal/pqrs" aria-current="page">PQRS</a></li></ul>
+  </nav>
+</div></main>
+<footer class="pie">
+  <div class="cont pie-grid">
+    <div>
+      <img src="/assets/img/marca/logo-footer.webp" alt="Electrofuturo" width="800" height="100" class="pie-logo">
+      <p>Distribución mayorista de accesorios, repuestos y computación desde Ibagué, con envíos a toda Colombia.</p>
+      <p>Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué, Tolima<br>WhatsApp: <a href="https://wa.me/573132157690?text=Hola%2C%20quiero%20informaci%C3%B3n%20sobre%20productos%20de%20Electrofuturo" target="_blank" rel="noopener">313 215 7690</a></p>
+    </div>
+    <div>
+      <h2>Categorías</h2>
+      <ul><li><a href="/categoria/cargadores-y-cables">Cargadores y cables</a></li><li><a href="/categoria/audifonos-y-parlantes">Audífonos y parlantes</a></li><li><a href="/categoria/accesorios">Accesorios</a></li><li><a href="/categoria/computacion">Computación</a></li><li><a href="/categoria/power-bank-y-tomas">Power bank y tomas</a></li><li><a href="/categoria/smartwatch">Smartwatch</a></li><li><a href="/categoria/celulares">Celulares</a></li><li><a href="/categoria/herramientas">Herramientas</a></li></ul>
+    </div>
+    <div>
+      <h2>Tienda</h2>
+      <ul>
+        <li><a href="/#catalogo">Catálogo completo</a></li>
+        <li><a href="/#cotizador">Cotizar en 3 pasos</a></li>
+        <li><a href="/#ubicacion">Ubicación</a></li>
+        <li><a href="/cuenta">Seguimiento de mi pedido</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Legal</h2>
+      <ul><li><a href="/legal/tratamiento-de-datos">Tratamiento de datos</a></li><li><a href="/legal/aviso-de-privacidad">Aviso de privacidad</a></li><li><a href="/legal/terminos-y-condiciones">Términos y condiciones</a></li><li><a href="/legal/garantias">Garantías</a></li><li><a href="/legal/envios">Envíos y entregas</a></li><li><a href="/legal/cookies">Cookies</a></li><li><a href="/legal/pqrs">PQRS</a></li>
+        <li><button type="button" class="pie-boton" data-cookies-abrir>Configurar cookies</button></li>
+        <li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="cont pie-bajo">© 2026 Electrofuturo · <mark class="pend">[Pendiente: razón social]</mark> · NIT <mark class="pend">[Pendiente: NIT]</mark>. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
+</footer>
+<script src="/assets/js/consentimiento.js?v=1" defer></script>
+</body>
+</html>

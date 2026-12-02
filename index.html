@@ -37,7 +37,7 @@
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/jetbrains-mono.woff2) format('woff2')}</style>
 <link rel="stylesheet" href="assets/css/estilos.css?v=18">
 <link rel="stylesheet" href="assets/css/chips-cat.css?v=16">
-<link rel="stylesheet" href="assets/css/glass.css?v=11">
+<link rel="stylesheet" href="assets/css/glass.css?v=12">
 <link rel="preload" as="image" href="assets/img/hero/seq/d/001.webp?v=2" media="(min-width: 768px)">
 <link rel="preload" as="image" href="assets/img/hero/seq/m/001.webp?v=2" media="(max-width: 767px)">
 <style>
@@ -535,6 +535,10 @@
               <option>Compro para uso propio</option>
             </select>
           </div>
+          <label class="efp-check">
+            <input type="checkbox" id="l-datos">
+            <span>Autorizo a <b>Electrofuturo</b> a tratar mis datos para enviarme la lista de precios y novedades por WhatsApp, según la <a href="/legal/tratamiento-de-datos">política de tratamiento de datos</a>.</span>
+          </label>
           <button class="btn btn-primario btn-bloque" id="lead-enviar">Quiero la lista <span class="fl">→</span></button>
           <p class="pedido-nota" style="margin-top:12px">Solo te escribimos por la lista. Puedes salirte cuando quieras.</p>
         </div>
@@ -639,7 +643,7 @@
         </div>
       </div>
       <div class="mapa">
-        <iframe src="https://maps.google.com/maps?q=4.4430875,-75.2335501&amp;z=17&amp;output=embed" width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación de Electro Futuro"></iframe>
+        <iframe data-src="https://maps.google.com/maps?q=4.4430875,-75.2335501&amp;z=17&amp;output=embed" data-consent-src="terceros" data-consent-nombre="mapa" data-consent-txt="El mapa es de Google y puede guardar cookies. Se carga solo si lo permites." data-consent-enlace="https://maps.google.com/?q=4.4430875,-75.2335501" width="100%" height="100%" style="border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación de Electro Futuro"></iframe>
       </div>
     </div>
   </div>
@@ -702,15 +706,20 @@
       <div>
         <h2>Legal</h2>
         <ul>
-          <li><button type="button" class="efp-link" data-efp-abrir>Política de tratamiento de datos</button></li>
-          <li><a href="#">Términos y condiciones</a></li>
-          <li><a href="#">Cookies</a></li>
-          <li><a href="#">Aviso legal</a></li>
+          <li><a href="/legal/tratamiento-de-datos">Tratamiento de datos</a></li>
+          <li><a href="/legal/aviso-de-privacidad">Aviso de privacidad</a></li>
+          <li><a href="/legal/terminos-y-condiciones">Términos y condiciones</a></li>
+          <li><a href="/legal/garantias">Garantías</a></li>
+          <li><a href="/legal/envios">Envíos y entregas</a></li>
+          <li><a href="/legal/cookies">Cookies</a></li>
+          <li><a href="/legal/pqrs">PQRS</a></li>
+          <li><button type="button" class="efp-link" data-cookies-abrir>Configurar cookies</button></li>
+          <li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bajo">
-      <span>© <span id="anio"></span> Electrofuturo. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</span>
+      <span>© <span id="anio"></span> Electrofuturo · <mark class="pend">[Pendiente: razón social]</mark> · NIT <mark class="pend">[Pendiente: NIT]</mark>. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</span>
       <span class="credito">Estrategia y desarrollo: <b>PUBLISELL NeuroMarketing Studio</b></span>
     </div>
   </div>
@@ -811,8 +820,8 @@
         </div>
       <label class="efp-check">
         <input type="checkbox" id="c-datos" data-efp-consent>
-        <span>Autorizo a <b>Electro Futuro</b> a tratar mis datos personales conforme a la
-        <button type="button" class="efp-link" data-efp-abrir>Política de tratamiento de datos</button>.</span>
+        <span>Autorizo a <b>Electrofuturo</b> a tratar mis datos personales conforme al
+        <button type="button" class="efp-link" data-efp-abrir>aviso de privacidad</button> y a la <a href="/legal/tratamiento-de-datos">política de tratamiento de datos</a>.</span>
       </label>
 
       </div>
@@ -940,86 +949,33 @@
 <div class="efp-ov" id="efp-overlay" role="dialog" aria-modal="true" aria-labelledby="efp-titulo">
   <div class="efp-modal">
     <div class="efp-modal__head">
-      <h3 id="efp-titulo">Política de tratamiento de datos personales</h3>
+      <h3 id="efp-titulo">Aviso de privacidad</h3>
       <button class="efp-cerrar" type="button" data-efp-cerrar aria-label="Cerrar">×</button>
     </div>
     <div class="efp-body">
-      <p><b>Responsable del tratamiento:</b> Electro Futuro<br>
-      <b>Dirección:</b> Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué, Tolima<br>
-      <b>WhatsApp y teléfono:</b> 313 413 5751<br>
-      <b>Vigente desde:</b> septiembre de 2026</p>
-
-      <h4>1. Para qué usamos tus datos</h4>
-      <p>Recogemos y tratamos tus datos personales únicamente con estas finalidades:</p>
-      <ul>
-        <li>Atender tus solicitudes, cotizaciones y preguntas.</li>
-        <li>Procesar, despachar y hacer seguimiento a tus pedidos.</li>
-        <li>Gestionar pagos, facturación, cartera y garantías.</li>
-        <li>Prestar servicio técnico y postventa sobre los productos comprados.</li>
-        <li>Inscribirte y hacer seguimiento en los cursos, y emitir tu certificado.</li>
-        <li>Enviarte información sobre pedidos, promociones y novedades, siempre que lo autorices.</li>
-        <li>Cumplir obligaciones legales, contables y tributarias.</li>
-      </ul>
-
-      <h4>2. Qué datos recogemos</h4>
-      <p>Nombre, número de documento, teléfono, correo electrónico, dirección de entrega, historial
-      de compras y, cuando aplique, datos del equipo dejado en servicio técnico. No recogemos datos
-      sensibles ni datos de menores de edad.</p>
-
-      <h4>3. Datos de pago</h4>
-      <p>El pago se hace directamente en las plataformas de las entidades financieras.
-      <b>No almacenamos números completos de tarjeta, claves ni credenciales bancarias.</b>
-      Solo conservamos el comprobante y la referencia de la transacción para confirmar tu pedido.</p>
-
-      <h4>4. Tus derechos como titular</h4>
-      <p>De acuerdo con la Ley 1581 de 2012 tienes derecho a:</p>
-      <ul>
-        <li>Conocer, actualizar y rectificar tus datos.</li>
-        <li>Pedir prueba de la autorización que otorgaste.</li>
-        <li>Ser informado sobre el uso que le hemos dado a tus datos.</li>
-        <li>Presentar quejas ante la Superintendencia de Industria y Comercio.</li>
-        <li>Revocar la autorización o solicitar la supresión de tus datos, cuando no exista un deber
-            legal o contractual que lo impida.</li>
-        <li>Acceder de forma gratuita a tus datos.</li>
-      </ul>
-
-      <h4>5. Cómo ejercer tus derechos</h4>
-      <p>Escríbenos por WhatsApp al <b>313 413 5751</b> o acércate a la Cra. 6 #18-49, Local 3, Ibagué.
-      Indica tu nombre, documento, la solicitud concreta y un dato de contacto. Respondemos las
-      consultas en un máximo de <b>10 días hábiles</b> y los reclamos en <b>15 días hábiles</b>,
-      prorrogables según la ley.</p>
-
-      <h4>6. Con quién compartimos tus datos</h4>
-      <p>Solo con quien es indispensable para cumplirte: transportadoras para la entrega, entidades
-      financieras para el pago, y la Fundación PubliFuturo Colombia cuando te inscribes en un curso.
-      No vendemos ni cedemos tus datos a terceros con fines comerciales.</p>
-
-      <h4>7. Seguridad y conservación</h4>
-      <p>Aplicamos controles de acceso por usuario y contraseña, y solo el personal autorizado
-      consulta la información. Conservamos tus datos mientras exista la relación comercial y,
-      después, durante el tiempo que exijan las normas contables y tributarias.</p>
-
-      <h4>8. Cookies y almacenamiento local</h4>
-      <p>El sitio usa el almacenamiento local del navegador para recordar tu carrito y tu sesión.
-      No usamos esa información para identificarte fuera del sitio.</p>
-
-      <h4>9. Cambios</h4>
-      <p>Si modificamos esta política, publicaremos la nueva versión en esta misma página con su
-      fecha de vigencia.</p>
+      <p><b>Electrofuturo</b> <mark class="pend">[Pendiente: razón social y NIT]</mark>, con domicilio en Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué, Tolima, es responsable de los datos personales que nos das en este sitio, por WhatsApp, por correo o en el local.</p>
+      <h4>Para qué los usamos</h4>
+      <p>Para atender tus cotizaciones y pedidos, despachar, facturar, gestionar garantías y servicio técnico, inscribirte en cursos, atender PQRS y, solo si lo autorizas, enviarte la lista de precios y promociones.</p>
+      <h4>Con quién los compartimos</h4>
+      <p>Con transportadoras y entidades financieras para cumplirte, y con proveedores tecnológicos que actúan por nuestra cuenta (alojamiento web y asesor virtual), algunos con servidores en Estados Unidos. No vendemos tus datos.</p>
+      <h4>Tus derechos</h4>
+      <p>Puedes conocer, actualizar, rectificar y pedir que borremos tus datos, revocar tu autorización, pedir prueba de ella y presentar quejas ante la Superintendencia de Industria y Comercio. Escríbenos al correo electrofuturo1hora@gmail.com o usa el <a href="/legal/pqrs">formulario de PQRS</a>.</p>
+      <p><a href="/legal/tratamiento-de-datos">Leer la política de tratamiento de datos completa →</a></p>
     </div>
     <div class="efp-foot"><button class="btn btn-primario" type="button" data-efp-cerrar>Entendido</button></div>
   </div>
 </div>
 
+<script src="/assets/js/consentimiento.js?v=1" defer></script>
 <script src="assets/js/config.js?v=16"></script>
 <script src="assets/js/productos.js?v=17"></script>
 <script src="assets/js/datos.js?v=16"></script>
 <script src="assets/js/nube.js?v=16"></script>
-<script src="assets/js/app.js?v=19"></script>
-<script src="assets/js/extras.js?v=16"></script>
+<script src="assets/js/app.js?v=20"></script>
+<script src="assets/js/extras.js?v=17"></script>
 <script src="assets/js/chips-cat.js?v=16"></script>
 <script src="assets/js/catpage.js?v=1"></script>
-<script src="assets/js/asistente-ia.js?v=16" defer></script>
+<script src="assets/js/asistente-ia.js?v=17" defer></script>
 <script>
 (function(){
   var tabs=document.querySelectorAll('.ef-tab'),pills=document.querySelectorAll('.pill-nav');

@@ -111,7 +111,7 @@
         '<div class="efa-msgs" aria-live="polite"></div>' +
         '<div class="efa-pie"><textarea rows="1" placeholder="Pregunta por un producto, precio o curso" aria-label="Escribe tu pregunta"></textarea>' +
         '<button class="efa-enviar" type="button" aria-label="Enviar">' + ICO.enviar + '</button></div>' +
-        '<div class="efa-nota">Para confirmar tu pedido te atiende un asesor por WhatsApp.</div>' +
+        '<div class="efa-nota">Para confirmar tu pedido te atiende un asesor por WhatsApp. Tus preguntas las procesa un servicio de inteligencia artificial: no escribas datos personales. <a href="/legal/tratamiento-de-datos">Cómo tratamos tus datos</a></div>' +
       '</section>';
     document.body.appendChild(root);
     fab = root.querySelector('.efa-fab'); msgs = root.querySelector('.efa-msgs');

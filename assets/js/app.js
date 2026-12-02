@@ -133,7 +133,7 @@ function fichaTecnica(p) {
 function cardProducto(p) {
   const visual = p.imagen
     ? `<div class="prod-foto" data-ver="${p.sku}" role="button" tabindex="0"
-            aria-label="Ver detalles de ${esc(p.nombre)}">
+            aria-label="${esc(etiqueta(p))}: ver detalles de ${esc(p.nombre)}">
          <span class="etiqueta">${esc(etiqueta(p))}</span>
          ${foto(p)}
          <span class="lupa">⌕</span>
@@ -151,7 +151,7 @@ function cardProducto(p) {
         ${p.agotado
           ? '<span class="badge-agotado">Agotado</span>'
           : `<button class="add" data-sku="${p.sku}" aria-label="Agregar ${esc(p.nombre)} al pedido">Agregar</button>
-             <button class="comprar" data-comprar="${p.sku}" aria-label="Comprar ${esc(p.nombre)} ahora">Comprar ahora</button>`}
+             <button class="comprar" data-comprar="${p.sku}" aria-label="Comprar ahora: ${esc(p.nombre)}">Comprar ahora</button>`}
       </div>
     </div>
   </article>`;
@@ -994,6 +994,11 @@ function enviarLead() {
     if (!v) falta = true;
   });
   if (falta) return toast('Completa tu nombre y tu WhatsApp');
+  const chk = $('#l-datos');
+  if (chk && !chk.checked) {
+    chk.closest('.efp-check').classList.add('error');
+    return toast('Debes autorizar el tratamiento de datos para recibir la lista');
+  }
   const txt = [
     '*QUIERO LA LISTA DE PRECIOS MAYORISTA*',
     '',

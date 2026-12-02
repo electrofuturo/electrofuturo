@@ -427,3 +427,8 @@ body{overflow-x:visible}
 
 /* Los velos cerrados (opacidad 0) no necesitan desenfoque: así no cuestan pintado mientras no se ven */
 .modal-fondo:not(.abierto),.pedido-fondo:not(.abierto),.zoom-overlay:not(.abierto),.zoom-overlay:not(.abierto) .zoom-cerrar{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Legal: datos pendientes, mapa con consentimiento */
+mark.pend{background:#FFF3B0;color:#5C4A00;padding:0 3px;border-radius:4px}
+.mapa{position:relative}
+.efa-nota a{color:inherit;text-decoration:underline}

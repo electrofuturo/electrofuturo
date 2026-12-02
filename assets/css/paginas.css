@@ -90,7 +90,7 @@ h1,h2,h3{font-family:var(--display);color:var(--oscuro);line-height:1.15;letter-
 
 /* Pie */
 .pie{background:var(--negro);color:rgba(255,255,255,.78);margin-top:40px;padding:44px 0 26px;font-size:.95rem}
-.pie-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+.pie-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:32px}
 .pie-logo{height:24px;width:auto;margin-bottom:14px}
 .pie h2{font-size:.95rem;color:#fff;margin:4px 0 12px;letter-spacing:.02em}
 .pie ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -114,3 +114,59 @@ h1,h2,h3{font-family:var(--display);color:var(--oscuro);line-height:1.15;letter-
   .tarj-nombre{font-size:.9rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Páginas legales */
+.legal-cont{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:40px;align-items:start;margin-top:18px;margin-bottom:56px}
+.legal{background:#fff;border:1px solid var(--linea);border-radius:24px;padding:clamp(20px,4vw,40px);max-width:78ch}
+.legal h1{font-size:clamp(1.6rem,3.4vw,2.3rem);margin:0 0 16px}
+.legal h2{font-size:1.15rem;margin:28px 0 8px}
+.legal p,.legal li{color:var(--texto)}
+.legal ul,.legal ol{padding-left:1.3em}
+.legal li{margin:4px 0}
+.borrador{background:#FFF7DB;border:1px solid #F1D98A;color:#5C4A00;border-radius:12px;padding:10px 14px;font-size:.92rem}
+mark.pend{background:#FFF3B0;color:#5C4A00;padding:0 3px;border-radius:4px}
+.legal-datos{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:0;padding:16px 18px;background:var(--fondo);border-radius:14px}
+.legal-datos dt{font-weight:600;color:var(--suave)}
+.legal-datos dd{margin:0;overflow-wrap:anywhere}
+.legal-tabla{width:100%;border-collapse:collapse;font-size:.95rem;margin:8px 0 12px}
+.legal-tabla th,.legal-tabla td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);vertical-align:top}
+.legal-tabla th{background:var(--fondo);font-weight:600}
+.legal-tabla code{font-size:.85em;overflow-wrap:anywhere}
+.legal-nota{font-size:.9rem;color:var(--suave)}
+.legal-nav{position:sticky;top:84px;background:#fff;border:1px solid var(--linea);border-radius:18px;padding:16px 18px}
+.legal-nav h2{font-size:.95rem;margin:0 0 8px}
+.legal-nav ul{list-style:none;margin:0;padding:0}
+.legal-nav a{display:block;padding:7px 0;color:var(--texto);text-decoration:none}
+.legal-nav a:hover{color:var(--cian)}
+.legal-nav a[aria-current]{color:var(--cian);font-weight:600}
+.pie-boton{background:none;border:0;padding:3px 0;font:inherit;color:#9FE7F1;cursor:pointer;text-align:left}
+.pie-boton:hover{text-decoration:underline}
+
+/* Formulario de PQRS */
+.pqrs{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin:20px 0}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo-ancho{grid-column:1/-1}
+.campo label{font-weight:600;font-size:.92rem}
+.campo input,.campo select,.campo textarea{font:inherit;min-height:46px;padding:10px 12px;border:1px solid #C9D2DA;border-radius:12px;background:#fff;color:var(--texto)}
+.campo textarea{resize:vertical}
+.campo input:focus-visible,.campo select:focus-visible,.campo textarea:focus-visible,.check input:focus-visible{outline:3px solid var(--cian-claro);outline-offset:1px}
+[aria-invalid="true"]{border-color:#B42318!important}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:.92rem}
+.check input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--cian)}
+.pqrs-error{margin:0;color:#B42318;font-weight:600}
+.pqrs-acciones{display:flex;flex-wrap:wrap;gap:10px}
+.pqrs-acciones .btn{border:0;cursor:pointer;font:inherit;font-weight:600}
+.pqrs-acciones .btn-sec{border:1px solid var(--linea)}
+.pqrs-ok{background:#E9F7EF;border:1px solid #B7E2C6;border-radius:14px;padding:4px 18px 10px;margin:10px 0 16px}
+.legal .btn-sec{cursor:pointer;font:inherit;font-weight:600}
+
+@media (max-width:900px){
+  .legal-cont{grid-template-columns:minmax(0,1fr)}
+  .legal-nav{position:static}
+}
+@media (max-width:600px){
+  .pqrs{grid-template-columns:1fr}
+  .legal-datos{grid-template-columns:1fr;gap:0}
+  .legal-datos dd{margin-bottom:8px}
+  .legal-tabla th,.legal-tabla td{padding:8px}
+}

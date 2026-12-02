@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.addEventListener('change', e => {
-    if (e.target.id === 'c-datos') e.target.closest('.efp-check')?.classList.remove('error');
+    if (e.target.id === 'c-datos' || e.target.id === 'l-datos') e.target.closest('.efp-check')?.classList.remove('error');
   });
 });
 

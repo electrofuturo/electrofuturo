@@ -154,7 +154,7 @@ function pie() {
   <div class="cont pie-bajo">© ${new Date().getFullYear()} ${MARCA}, establecimiento de ${EMPRESA.razon} · NIT ${EMPRESA.nit}. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
 </footer>
 <script src="/assets/js/consentimiento.js?v=1" defer></script>
-<script src="/assets/js/medicion.js?v=1" defer></script>
+<script src="/assets/js/medicion.js?v=2" defer></script>
 </body>
 </html>
 `;
@@ -192,15 +192,17 @@ function paginaProducto(p) {
     category: `${cat} > ${p.subcategoria}`, url: SITIO + urlProd(p),
     ...(p.marca && p.marca !== 'Genérico' ? { brand: { '@type': 'Brand', name: p.marca } } : {}),
     ...(specs.length ? { additionalProperty: specs.map(([k, v]) => ({ '@type': 'PropertyValue', name: k, value: String(v) })) } : {}),
-    // Sin precio público no se publica Offer (Google lo exige con precio)
+    // Google rechaza un Product sin offers, review ni aggregateRating: sin precio público no se publica Product
     ...(p.precio ? { offers: { '@type': 'Offer', price: p.precio, priceCurrency: 'COP', availability: p.agotado ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock', url: SITIO + urlProd(p), seller: { '@id': SITIO + '/#tienda' } } } : {})
   };
+  // Datos para el evento view_item de medicion.js (no dependen del JSON-LD)
+  const item = { item_id: p.sku, item_name: p.nombre, item_brand: prod.brand && prod.brand.name, item_category: cat, price: p.precio || undefined };
   const relacionados = PRODUCTOS.filter(x => x.sku !== p.sku && x.subcategoria === p.subcategoria && x.categoria === cat).slice(0, 8);
   const [w, h] = dims[p.sku];
   const msj = `Hola, me interesa ${p.nombre} (${p.sku}). ¿Me confirman precio y disponibilidad?`;
-  return cabeza({ titulo, desc, canon: urlProd(p), imagen: imgAbs(p), tipo: 'product', ld: [prod, ldMigas(ruta)] }) + `
+  return cabeza({ titulo, desc, canon: urlProd(p), imagen: imgAbs(p), tipo: 'product', ld: p.precio ? [prod, ldMigas(ruta)] : [ldMigas(ruta)] }) + `
 ${migas(ruta)}
-<article class="cont ficha">
+<article class="cont ficha" data-item="${esc(JSON.stringify(item))}">
   <div class="ficha-foto"><img src="/${p.imagen}" alt="${esc(p.nombre)}" width="${w}" height="${h}" fetchpriority="high"></div>
   <div class="ficha-info">
     <p class="ficha-cat"><a href="${urlCat(cat)}">${esc(cat)}</a> · ${esc(p.subcategoria)}</p>

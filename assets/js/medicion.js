@@ -68,17 +68,12 @@
     if (a) window.efMedir('contact', { method: 'whatsapp', link_url: a.pathname, page_path: location.pathname });
   });
 
-  // Ficha de producto estática: view_item con los datos del JSON-LD de la página
-  document.querySelectorAll('script[type="application/ld+json"]').forEach(function (s) {
-    try {
-      var o = JSON.parse(s.textContent);
-      if (o['@type'] !== 'Product') return;
-      window.efMedir('view_item', {
-        value: o.offers ? Number(o.offers.price) : undefined,
-        items: [{ item_id: o.sku, item_name: o.name, item_brand: o.brand && o.brand.name, item_category: String(o.category || '').split(' > ')[0], price: o.offers ? Number(o.offers.price) : undefined }]
-      });
-    } catch (err) { }
-  });
+  // Ficha de producto estática: view_item con los datos de data-item (el JSON-LD Product solo existe si hay precio)
+  var ficha = document.querySelector('.ficha[data-item]');
+  if (ficha) try {
+    var it = JSON.parse(ficha.getAttribute('data-item'));
+    window.efMedir('view_item', { value: it.price, items: [it] });
+  } catch (err) { }
 
   activar(window.efConsentimiento && window.efConsentimiento.get());
   document.addEventListener('ef:consentimiento', function (e) { activar(e.detail); });

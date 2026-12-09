@@ -458,6 +458,10 @@ end $$;
 -- Hoy cualquier cuenta que inicie sesión pasa como "authenticated". Con mayoristas y asesores
 -- iniciando sesión, los datos del portal admin (ventas, clientes, costos) deben quedar solo para admin.
 -- El catálogo público (public/catalog, sin costos ni precios mayoristas) sigue legible como hoy.
+-- En un proyecto nuevo la tabla aún no existe: se crea vacía (el admin la llena al conectarse).
+create table if not exists public.ep_store (path text primary key, data jsonb, updated_at timestamptz default now());
+grant select on public.ep_store to anon;
+grant select, insert, update, delete on public.ep_store to authenticated;
 do $$ declare p record; begin
   for p in select policyname from pg_policies where schemaname = 'public' and tablename = 'ep_store' loop
     execute format('drop policy %I on public.ep_store', p.policyname);

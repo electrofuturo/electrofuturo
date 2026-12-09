@@ -30,10 +30,14 @@ Construido y probado en local. **Nada se ha aplicado en Supabase ni en Vercel.**
 
 ## Pasos para activarlo (los haces tú)
 
+Proyecto de Supabase: `ookaxlbcycjtjgvgbepo` (desde el 9 de diciembre de 2026; antes el sitio usaba `etbmoehmjrgkzincqmis`, al que no hay acceso). El primer equipo del admin que se conecte al proyecto nuevo, si estaba conectado a la nube anterior, copia todo lo de esa nube (ventas, clientes, imágenes, catálogo) al proyecto nuevo una sola vez. Cada equipo debe volver a entrar a la nube con una cuenta del proyecto nuevo.
+
+0. Supabase → Authentication → Sign In / Providers → desactiva **Allow new users to sign up**. Así nadie crea cuentas por su cuenta.
+
 1. Corre primero la Fase 4B (`docs/portal/fase-4b-diseno.md`) si no lo has hecho.
 2. Supabase → SQL Editor → pega `supabase/fase-4c-revendedores.sql` → Run. Se puede correr más de una vez.
 3. Para crear las cuentas desde el admin:
-   1. Supabase → Project Settings → API → copia la llave **service_role**. Es secreta: no la pegues en ningún archivo ni chat.
+   1. Supabase → Project Settings → API Keys → copia una **Secret key** (`sb_secret_…`; o, en la pestaña de llaves antiguas, la `service_role`). Es secreta: no la pegues en ningún archivo ni chat.
    2. Vercel → el proyecto → Settings → Environment Variables → agrega `SUPABASE_SERVICE_ROLE_KEY` con esa llave, solo para Production.
    3. Vuelve a desplegar.
 

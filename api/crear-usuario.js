@@ -4,9 +4,9 @@
    GET  /api/crear-usuario → { configurada } para que el admin sepa si falta la variable.
    POST /api/crear-usuario  { correo, clave } con Authorization: Bearer <token de la sesión admin>. */
 
-const SUPA_URL = 'https://etbmoehmjrgkzincqmis.supabase.co';
+const SUPA_URL = 'https://ookaxlbcycjtjgvgbepo.supabase.co';
 // Clave pública (anon), la misma de admin.html: solo sirve para preguntarle a la base si el token es de un admin.
-const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0Ym1vZWhtanJna3ppbmNxbWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3Nzg1MjcsImV4cCI6MjEwNjM1NDUyN30.3mw7kw6PBFMPdrVScHWaH6iLBEDj7XgRycOCt2Gz8yY';
+const SUPA_ANON = 'sb_publishable_gZZJKfkkIUe849h_zj_cSQ_uMDwrKAN';
 const CORREO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 async function esAdmin(token) {

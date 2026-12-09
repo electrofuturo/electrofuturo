@@ -6,7 +6,7 @@
    los precios finales de ese revendedor (ef_catalogo_revendedor) y el pedido va a su WhatsApp. */
 (() => {
   // Mismo proyecto y misma clave pública (anon) que admin.html. No es secreta: los permisos los da la base.
-  const SUPA = { url: 'https://etbmoehmjrgkzincqmis.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0Ym1vZWhtanJna3ppbmNxbWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3Nzg1MjcsImV4cCI6MjEwNjM1NDUyN30.3mw7kw6PBFMPdrVScHWaH6iLBEDj7XgRycOCt2Gz8yY' };
+  const SUPA = { url: 'https://ookaxlbcycjtjgvgbepo.supabase.co', key: 'sb_publishable_gZZJKfkkIUe849h_zj_cSQ_uMDwrKAN' };
   const CLAVE = 'ef_mayorista_sesion', MAX_SESION = 12 * 3600e3;
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -357,7 +357,7 @@ fs.writeFileSync(path.join(RAIZ, 'mayoristas.html'), cabeza({ titulo: `Portal de
   </div>
 </section>
 <script src="/assets/js/config.js?v=1" defer></script>
-<script src="/assets/js/mayoristas.js?v=2" defer></script>
+<script src="/assets/js/mayoristas.js?v=3" defer></script>
 ` + pie());
 
 // Link privado de un revendedor (/c/<código>, reescrito a esta página): precios calculados por la base, pedido al WhatsApp del revendedor.
@@ -390,7 +390,7 @@ fs.writeFileSync(path.join(RAIZ, 'revendedor.html'), cabeza({ titulo: `Catálogo
     <a id="may-ir" class="btn btn-prim may-ir" href="#may-pedido-t" hidden></a>
   </div>
 </section>
-<script src="/assets/js/mayoristas.js?v=2" defer></script>
+<script src="/assets/js/mayoristas.js?v=3" defer></script>
 ` + pie({ simple: true }));
 
 // Redirecciones 301: si un producto cambia de URL (por ejemplo, al editar su nombre), la vieja apunta a la nueva

@@ -5401,7 +5401,9 @@ function verProducto(id) {
 
 /* ================= ADMIN V9 · Nube Supabase ================= */
 /* Pega aquí la URL del proyecto y la "anon public key" (Supabase → Project Settings → API) */
-const SUPA = { url: 'https://etbmoehmjrgkzincqmis.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0Ym1vZWhtanJna3ppbmNxbWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3Nzg1MjcsImV4cCI6MjEwNjM1NDUyN30.3mw7kw6PBFMPdrVScHWaH6iLBEDj7XgRycOCt2Gz8yY' };
+const SUPA = { url: 'https://ookaxlbcycjtjgvgbepo.supabase.co', key: 'sb_publishable_gZZJKfkkIUe849h_zj_cSQ_uMDwrKAN' };
+/* shortcut: proyecto Supabase anterior, solo para copiar su nube una vez al proyecto nuevo; borrar cuando todos los equipos hayan entrado. */
+const SUPA_VIEJO = { url: 'https://etbmoehmjrgkzincqmis.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0Ym1vZWhtanJna3ppbmNxbWlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3Nzg1MjcsImV4cCI6MjEwNjM1NDUyN30.3mw7kw6PBFMPdrVScHWaH6iLBEDj7XgRycOCt2Gz8yY' };
 const SUPA_ON = /^https:\/\/.+\.supabase\.co$/.test(SUPA.url) && SUPA.key.length > 40;
 let SUPA_SES = null; try { SUPA_SES = JSON.parse(localStorage.getItem('ep_supa_session') || 'null'); } catch (e) { }
 async function supaAuth(body, grant) {
@@ -5410,6 +5412,24 @@ async function supaAuth(body, grant) {
   if (!r.ok) throw new Error(j.error_description || j.msg || 'Correo o contraseña incorrectos');
   SUPA_SES = { at: j.access_token, rt: j.refresh_token, exp: Date.now() + ((j.expires_in || 3600) - 60) * 1000, email: j.user && j.user.email };
   localStorage.setItem('ep_supa_session', JSON.stringify(SUPA_SES)); return SUPA_SES;
+}
+function supaIss(t) { try { return JSON.parse(atob(String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).iss || ''; } catch (e) { return ''; } }
+// Una sesión del proyecto anterior no sirve en el nuevo: se guarda aparte para copiar su nube y se pide entrar de nuevo.
+function supaSoltarViejo() {
+  const iss = SUPA_SES && supaIss(SUPA_SES.at);
+  if (iss && !iss.startsWith(SUPA.url)) { localStorage.setItem('ep_supa_viejo', JSON.stringify(SUPA_SES)); localStorage.removeItem('ep_supa_session'); SUPA_SES = null; }
+}
+async function supaMigrar() {
+  let v = null; try { v = JSON.parse(localStorage.getItem('ep_supa_viejo') || 'null'); } catch (e) { }
+  if (!v) return 0;
+  const O = SUPA_VIEJO, h = { apikey: O.key, 'Content-Type': 'application/json' };
+  const t = await fetch(O.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: h, body: JSON.stringify({ refresh_token: v.rt }) });
+  const j = await t.json().catch(() => ({})); if (!t.ok || !j.access_token) throw new Error('la sesión de la nube anterior venció');
+  const r = await fetch(O.url + '/rest/v1/ep_store?select=path,data,updated_at', { headers: { apikey: O.key, Authorization: 'Bearer ' + j.access_token } });
+  if (!r.ok) throw new Error('nube anterior ' + r.status);
+  const rows = await r.json();
+  for (let i = 0; i < rows.length; i += 20) await supaReq('POST', '', rows.slice(i, i + 20));
+  localStorage.removeItem('ep_supa_viejo'); return rows.length;
 }
 async function supaToken() {
   if (!SUPA_SES) return null;
@@ -5436,10 +5456,15 @@ function supaBadge() {
 }
 async function supaStart() {
   if (!SUPA_ON) { supaState = 'off'; supaBadge(); return; }
+  supaSoltarViejo();
   if (!(await supaToken())) { supaState = 'login'; supaBadge(); return; }
   supaState = 'sync'; supaBadge();
   try {
-    const rows = await supaReq('GET', '?path=like.store%2F*&select=path,data');
+    let rows = await supaReq('GET', '?path=like.store%2F*&select=path,data');
+    if (!rows.length && localStorage.getItem('ep_supa_viejo')) {
+      try { const n = await supaMigrar(); if (n) { toast('Copiamos ' + n + ' registros de la nube anterior', '☁️'); rows = await supaReq('GET', '?path=like.store%2F*&select=path,data'); } }
+      catch (e) { console.warn(e); toast('No se pudo copiar la nube anterior (' + e.message + '); se suben los datos de este equipo', '⚠️'); }
+    }
     if (rows.length) {
       rows.forEach(r => { const k = r.path.slice(6); if (KEYS.includes(k) && r.data && 'v' in r.data) S[k] = r.data.v; });
       S.config = Object.assign({}, DEFAULTS.config, S.config || {}); S.products.forEach(v8Ensure);

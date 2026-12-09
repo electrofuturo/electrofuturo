@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/poppins-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/paginas.css?v=3">
+<link rel="stylesheet" href="/assets/css/paginas.css?v=4">
 
 </head>
 <body>
@@ -55,8 +55,13 @@
   </div>
   <div id="may-portal" hidden>
     <div class="may-barra">
-      <div><span class="may-etiqueta">Precios mayoristas</span><span id="may-cuenta" class="may-cuenta"></span></div>
+      <div><span id="may-etiqueta" class="may-etiqueta">Precios mayoristas</span><span id="may-cuenta" class="may-cuenta"></span></div>
       <button class="btn btn-sec" type="button" data-may-salir>Cerrar sesión</button>
+    </div>
+    <div id="may-enlace" class="may-enlace" hidden>
+      <h2>Tu link para clientes</h2>
+      <p id="may-enlace-texto" class="may-nota"></p>
+      <div class="may-enlace-fila"><input id="may-enlace-url" type="text" readonly aria-label="Tu link para clientes"><button class="btn btn-sec" type="button" data-may-copiar>Copiar</button><a id="may-enlace-wa" class="btn btn-prim" target="_blank" rel="noopener">Compartir por WhatsApp</a></div>
     </div>
     <h1 class="may-titulo">Catálogo mayorista</h1>
     <div class="may-filtros">
@@ -78,7 +83,7 @@
   </div>
 </section>
 <script src="/assets/js/config.js?v=1" defer></script>
-<script src="/assets/js/mayoristas.js?v=1" defer></script>
+<script src="/assets/js/mayoristas.js?v=2" defer></script>
 </main>
 <footer class="pie">
   <div class="cont pie-grid">

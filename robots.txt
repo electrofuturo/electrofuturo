@@ -3,6 +3,8 @@ Allow: /
 Disallow: /admin
 Disallow: /cuenta
 Disallow: /mayoristas
+Disallow: /revendedor
+Disallow: /c/
 Disallow: /api/
 
 Sitemap: https://www.electrofuturo.co/sitemap.xml

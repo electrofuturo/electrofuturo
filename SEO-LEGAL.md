@@ -11,8 +11,8 @@ Guía para mantener lo que se hizo en las fases 0 a 6 (diciembre de 2026). El de
 | 309 fichas de producto | `producto/*.html` | **No editar a mano.** Se generan desde `assets/data/productos.json`. |
 | 7 páginas legales y 404 | `legal/*.html`, `404.html` | **No editar a mano.** Los textos están en `scripts/legal.mjs`. |
 | Sitemap | `sitemap.xml` | Se genera: 325 URL, con la imagen de cada producto. |
-| Robots | `robots.txt` | A mano. Bloquea `/admin`, `/cuenta`, `/mayoristas` y `/api/`. |
-| Cabeceras, caché y URL limpias | `vercel.json` | A mano. Seguridad (HSTS, CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), `noindex` en admin, cuenta y mayoristas, caché larga de fuentes e imágenes. `cleanUrls` quita el `.html` con una redirección 308. |
+| Robots | `robots.txt` | A mano. Bloquea `/admin`, `/cuenta`, `/mayoristas`, `/revendedor`, `/c/` y `/api/`. |
+| Cabeceras, caché y URL limpias | `vercel.json` | A mano. Seguridad (HSTS, CSP, `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), `noindex` en admin, cuenta, mayoristas y los links de revendedores (`/c/…`), caché larga de fuentes e imágenes. `cleanUrls` quita el `.html` con una redirección 308. |
 | Imagen para redes | `assets/img/marca/og-electrofuturo.jpg` | Las fichas usan la foto del producto. |
 
 **Después de cambiar productos, categorías o textos legales, corre:**
@@ -78,6 +78,8 @@ Todos los textos son **borradores para revisión del abogado**. Lo que falta por
 ## 4. Portal de mayoristas y asesores (Fase 4B)
 
 SQL, pantallas del admin («Asesores y Comisiones»), enlace de asesor en la tienda y página `/mayoristas` listos, **sin aplicar en Supabase**. Ver `docs/portal/fase-4b-diseno.md`, `supabase/fase-4b-portal.sql` y la prueba `scripts/probar-portal-sql.mjs`.
+
+Revendedores con link privado de precios (Fase 4C), también **sin aplicar**: `docs/portal/fase-4c-revendedores.md`.
 
 ## 5. Auditorías
 

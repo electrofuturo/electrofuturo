@@ -36,7 +36,7 @@
       ]
     },
     {
-      "source": "/(admin|cuenta|mayoristas)(.*)",
+      "source": "/(admin|cuenta|mayoristas|revendedor|c/)(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -79,6 +79,12 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/c/:codigo",
+      "destination": "/revendedor"
     }
   ]
 }

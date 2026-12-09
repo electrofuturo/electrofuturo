@@ -96,6 +96,7 @@ h1,h2,h3{font-family:var(--display);color:var(--oscuro);line-height:1.15;letter-
 .pie ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .pie a{color:#9FE7F1;text-decoration:none;display:inline-block;padding:3px 0}
 .pie a:hover{text-decoration:underline}
+.pie-legal{list-style:none;display:flex!important;flex-wrap:wrap;gap:4px 18px}
 .pie-bajo{border-top:1px solid rgba(255,255,255,.12);margin-top:28px;padding-top:18px;font-size:.85rem;color:rgba(255,255,255,.6)}
 
 /* 404 */
@@ -200,6 +201,11 @@ mark.pend{background:#FFF3B0;color:#5C4A00;padding:0 3px;border-radius:4px}
 .may-total{margin:0;font-weight:700;color:var(--oscuro)}
 .may-pedido .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 .may-ir{display:none}
+.may-enlace{margin-top:14px;background:var(--cian-brisa,#E7F8FB);border:1px solid var(--linea);border-radius:var(--radio);padding:14px 16px}
+.may-enlace h2{margin:0 0 4px;font-size:1.05rem}
+.may-enlace-fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.may-enlace-fila input{flex:1 1 240px;min-height:44px;padding:0 12px;border:1px solid var(--linea);border-radius:10px;font:inherit;background:#fff}
+.may-enlace .btn{border:0;cursor:pointer;font:inherit;font-weight:600}.may-enlace .btn-sec{border:1px solid var(--linea)}
 @media (max-width:900px){
   .may-cuerpo{grid-template-columns:minmax(0,1fr)}
   .may-pedido{position:static;scroll-margin-top:16px}

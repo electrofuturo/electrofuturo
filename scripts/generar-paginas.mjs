@@ -12,7 +12,7 @@ const MARCA = 'Electrofuturo';
 const WA = '573132554289'; // WhatsApp principal (gerencia); el secundario es 313 215 7690
 const HOY = new Date().toISOString().slice(0, 10);
 import { PAGINAS as LEGAL, BORRADOR, EMPRESA } from './legal.mjs';
-const VCSS = 3; // subir cuando cambie assets/css/paginas.css
+const VCSS = 4; // subir cuando cambie assets/css/paginas.css
 
 // ---------- datos ----------
 const ctx = { window: {} };
@@ -72,7 +72,8 @@ const CAT_GUIA = {
 const waLink = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
 const CATS = [...new Set(PRODUCTOS.map(p => p.categoria))];
 
-function cabeza({ titulo, desc, canon, imagen, tipo = 'website', ld = [], noindex = false }) {
+// simple: cabecera sin enlaces a la tienda (página del link de un revendedor)
+function cabeza({ titulo, desc, canon, imagen, tipo = 'website', ld = [], noindex = false, simple = false }) {
   return `<!DOCTYPE html>
 <html lang="es-CO">
 <head>
@@ -101,12 +102,12 @@ ${ld.map(o => `<script type="application/ld+json">${JSON.stringify(o).replace(/<
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="cab">
   <div class="cont cab-in">
-    <a class="cab-logo" href="/" aria-label="${MARCA}, inicio"><img src="/assets/img/marca/logo-nav.webp" alt="${MARCA}" width="800" height="100"></a>
+${simple ? `    <span class="cab-logo"><img src="/assets/img/marca/logo-nav.webp" alt="${MARCA}" width="800" height="100"></span>` : `    <a class="cab-logo" href="/" aria-label="${MARCA}, inicio"><img src="/assets/img/marca/logo-nav.webp" alt="${MARCA}" width="800" height="100"></a>
     <nav class="cab-nav" aria-label="Principal">
       <a href="/#catalogo">Catálogo</a>
       <a href="/#cotizador">Cotizar</a>
       <a class="btn-wa" href="${waLink('Hola, quiero información sobre productos de Electrofuturo')}" target="_blank" rel="noopener">WhatsApp</a>
-    </nav>
+    </nav>`}
   </div>
 </header>
 <main id="contenido">`;
@@ -121,10 +122,10 @@ const ldMigas = items => ({
   itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.nombre, item: SITIO + it.url }))
 });
 
-function pie() {
+function pie({ simple = false } = {}) {
   return `</main>
 <footer class="pie">
-  <div class="cont pie-grid">
+  ${simple ? `<div class="cont"><ul class="pie-legal">${LEGAL.map(l => `<li><a href="/legal/${l.slug}">${l.corto}</a></li>`).join('')}<li><button type="button" class="pie-boton" data-cookies-abrir>Configurar cookies</button></li></ul></div>` : `<div class="cont pie-grid">
     <div>
       <img src="/assets/img/marca/logo-footer.webp" alt="${MARCA}" width="800" height="100" class="pie-logo">
       <p>Distribución mayorista de accesorios, repuestos y computación desde Ibagué, con envíos a toda Colombia.</p>
@@ -150,7 +151,7 @@ function pie() {
         <li><a href="https://www.sic.gov.co" target="_blank" rel="noopener">Superintendencia de Industria y Comercio</a></li>
       </ul>
     </div>
-  </div>
+  </div>`}
   <div class="cont pie-bajo">© ${new Date().getFullYear()} ${MARCA}, establecimiento de ${EMPRESA.razon} · NIT ${EMPRESA.nit}. Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp.</div>
 </footer>
 <script src="/assets/js/consentimiento.js?v=1" defer></script>
@@ -328,8 +329,13 @@ fs.writeFileSync(path.join(RAIZ, 'mayoristas.html'), cabeza({ titulo: `Portal de
   </div>
   <div id="may-portal" hidden>
     <div class="may-barra">
-      <div><span class="may-etiqueta">Precios mayoristas</span><span id="may-cuenta" class="may-cuenta"></span></div>
+      <div><span id="may-etiqueta" class="may-etiqueta">Precios mayoristas</span><span id="may-cuenta" class="may-cuenta"></span></div>
       <button class="btn btn-sec" type="button" data-may-salir>Cerrar sesión</button>
+    </div>
+    <div id="may-enlace" class="may-enlace" hidden>
+      <h2>Tu link para clientes</h2>
+      <p id="may-enlace-texto" class="may-nota"></p>
+      <div class="may-enlace-fila"><input id="may-enlace-url" type="text" readonly aria-label="Tu link para clientes"><button class="btn btn-sec" type="button" data-may-copiar>Copiar</button><a id="may-enlace-wa" class="btn btn-prim" target="_blank" rel="noopener">Compartir por WhatsApp</a></div>
     </div>
     <h1 class="may-titulo">Catálogo mayorista</h1>
     <div class="may-filtros">
@@ -351,8 +357,41 @@ fs.writeFileSync(path.join(RAIZ, 'mayoristas.html'), cabeza({ titulo: `Portal de
   </div>
 </section>
 <script src="/assets/js/config.js?v=1" defer></script>
-<script src="/assets/js/mayoristas.js?v=1" defer></script>
+<script src="/assets/js/mayoristas.js?v=2" defer></script>
 ` + pie());
+
+// Link privado de un revendedor (/c/<código>, reescrito a esta página): precios calculados por la base, pedido al WhatsApp del revendedor.
+fs.writeFileSync(path.join(RAIZ, 'revendedor.html'), cabeza({ titulo: `Catálogo | ${MARCA}`, desc: 'Catálogo de productos Electrofuturo.', canon: '/revendedor', noindex: true, simple: true }) + `
+<section class="cont may" data-revendedor aria-live="polite">
+  <div id="may-entrar" class="may-caja" hidden>
+    <h1>Este link no está activo</h1>
+    <p>Pídele a quien te lo envió un link nuevo.</p>
+  </div>
+  <div id="may-cargando" class="may-caja"><p>Cargando…</p></div>
+  <div id="may-sin" class="may-caja" hidden></div>
+  <div id="may-portal" hidden>
+    <div class="may-barra"><div><span id="may-etiqueta" class="may-etiqueta">Catálogo de</span><span id="may-cuenta" class="may-cuenta"></span></div></div>
+    <h1 class="may-titulo">Catálogo</h1>
+    <div class="may-filtros">
+      <div class="campo"><label for="may-buscar">Buscar</label><input id="may-buscar" type="search" placeholder="Nombre o código" autocomplete="off"></div>
+      <div class="campo"><label for="may-cat">Categoría</label><select id="may-cat"><option value="">Todas</option></select></div>
+    </div>
+    <div class="may-cuerpo">
+      <div><p id="may-conteo" class="may-nota"></p><ul id="may-lista" class="rejilla may-rejilla"></ul></div>
+      <aside class="may-pedido" aria-labelledby="may-pedido-t">
+        <h2 id="may-pedido-t">Tu pedido</h2>
+        <ul id="may-items" class="may-items"></ul>
+        <p id="may-total" class="may-total"></p>
+        <div class="campo"><label for="may-notas">Notas (opcional)</label><textarea id="may-notas" rows="2" maxlength="400"></textarea></div>
+        <button id="may-enviar" class="btn btn-prim" type="button" disabled>Pedir por WhatsApp</button>
+        <p class="may-nota">Los pedidos de este catálogo los atiende <span data-rev-nombre></span> por WhatsApp, que confirma disponibilidad. Precios en pesos colombianos.</p>
+      </aside>
+    </div>
+    <a id="may-ir" class="btn btn-prim may-ir" href="#may-pedido-t" hidden></a>
+  </div>
+</section>
+<script src="/assets/js/mayoristas.js?v=2" defer></script>
+` + pie({ simple: true }));
 
 // Redirecciones 301: si un producto cambia de URL (por ejemplo, al editar su nombre), la vieja apunta a la nueva
 const fUrls = path.join(RAIZ, 'scripts/urls-producto.json');

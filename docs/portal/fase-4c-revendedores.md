@@ -25,8 +25,14 @@ Construido y probado en local. **Nada se ha aplicado en Supabase ni en Vercel.**
 
 ## Lo que hay que saber de los precios
 
-- **Base mayorista:** usa la lista que publicas en Precios mayoristas. Un producto sin precio en esa lista sale como «Consultar precio».
-- **Base público:** usa el precio de venta de cada producto en el Inventario del admin. Hoy, en el catálogo publicado, **solo 1 de 161 productos tiene precio**. Mientras no los llenes, un revendedor con base público verá «Consultar precio» en casi todo.
+Con la Fase 4D (`supabase/fase-4d-bases-revendedor.sql`), la base de cada revendedor puede ser uno de los cuatro valores que cada producto tiene en el Inventario del admin:
+
+- **Costo (valor unitario):** el costo del producto. Ojo: los clientes del revendedor pueden deducir tu costo.
+- **Precio punto** (precio 2).
+- **Precio mayorista** (precio 3).
+- **Precio público** (precio 1, cliente final).
+
+El precio se lee del Inventario que el admin sincroniza en la nube, así que cambia solo cuando cambias el Inventario. Un producto sin ese valor sale como «Consultar precio». La lista publicada en «Precios mayoristas» solo decide lo que ven los mayoristas en `/mayoristas`.
 
 ## Pasos para activarlo (los haces tú)
 
@@ -36,6 +42,7 @@ Proyecto de Supabase: `ookaxlbcycjtjgvgbepo` (desde el 9 de diciembre de 2026; a
 
 1. Corre primero la Fase 4B (`docs/portal/fase-4b-diseno.md`) si no lo has hecho.
 2. Supabase → SQL Editor → pega `supabase/fase-4c-revendedores.sql` → Run. Se puede correr más de una vez.
+   Luego, igual, `supabase/fase-4d-bases-revendedor.sql`.
 3. Para crear las cuentas desde el admin:
    1. Supabase → Project Settings → API Keys → copia una **Secret key** (`sb_secret_…`; o, en la pestaña de llaves antiguas, la `service_role`). Es secreta: no la pegues en ningún archivo ni chat.
    2. Vercel → el proyecto → Settings → Environment Variables → agrega `SUPABASE_SERVICE_ROLE_KEY` con esa llave, solo para Production.

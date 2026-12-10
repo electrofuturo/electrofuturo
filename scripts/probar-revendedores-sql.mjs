@@ -53,7 +53,7 @@ await como('admin', async () => {
   await assert.rejects(guardar('nadie@prueba.test', 'mayorista', 20), /No hay ninguna cuenta/);
   await assert.rejects(guardar('admin@prueba.test', 'mayorista', 20), /propia cuenta/);
   await assert.rejects(guardar('mayo@prueba.test', 'mayorista', 20), /ya tiene el rol mayorista/);
-  await assert.rejects(guardar('rev@prueba.test', 'costo', 20), /base/);
+  await assert.rejects(guardar('rev@prueba.test', 'otra', 20), /base/);
   await assert.rejects(guardar('rev@prueba.test', 'mayorista', -1), /porcentaje/);
   await assert.rejects(guardar('rev@prueba.test', 'mayorista', 20, '12345'), /WhatsApp/);
   const l = await filas(`select * from ef_revendedores_admin()`);
@@ -99,4 +99,22 @@ await como('rev', async () => assert.equal((await uno(`select ef_ve_mayoristas()
 await como('admin', async () => { await guardar('rev@prueba.test', 'mayorista', 10); await db.query(`select ef_asignar_rol('rev@prueba.test', 'mayorista')`); });
 await como('anon', async () => assert.equal(await cat(nuevo), null));
 
-console.log('Fase 4C: SQL probado, 6 escenarios OK');
+// 7. Fase 4D: cuatro bases leídas del Inventario sincronizado (store/products).
+await db.exec(leer('fase-4d-bases-revendedor.sql'));
+await db.exec(leer('fase-4d-bases-revendedor.sql')); // se puede correr dos veces
+await db.query(`insert into ep_store values ('store/products', $1, now())`, [JSON.stringify({ v: [
+  { code: 'ef-cc-001', cost: 5000, price: 13000, price2: 9000, price3: 8000 },
+  { code: 'EF-AC-001', cost: '4150', price: 0, price2: 7777, price3: null },
+  { code: 'DEMO-1', cost: 1, price: 1, price2: 1, price3: 1, seed: true },
+  { code: '', cost: 1000, price: 2000 },
+  { code: 'EF-XX-001', cost: 'abc', price: 'n/a' },
+] })]);
+const esperado = { costo: { 'EF-CC-001': 6000, 'EF-AC-001': 5000 }, punto: { 'EF-CC-001': 10800, 'EF-AC-001': 9400 },
+  mayorista: { 'EF-CC-001': 9600 }, publico: { 'EF-CC-001': 15600 } };
+for (const [base, precios] of Object.entries(esperado)) {
+  const c = await como('admin', () => guardar('rev2@prueba.test', base, 20));
+  await como('anon', async () => assert.deepEqual((await cat(c)).precios, precios, base));
+}
+await como('admin', () => assert.rejects(guardar('rev2@prueba.test', 'otra', 20), /costo, punto, mayorista o público/));
+
+console.log('Fase 4C y 4D: SQL probado, 7 escenarios OK');

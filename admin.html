@@ -5760,8 +5760,10 @@ async function efPublicar() {
 
 /* ---------- Revendedores (Fase 4C) ---------- */
 const efLinkRev = cod => EF_TIENDA + 'c/' + cod;
-const EF_BASE = { mayorista: 'Precio mayorista', publico: 'Precio público' };
-const efRedondeo = (base, pct) => Math.ceil(base * (1 + pct / 100) / 100) * 100; // igual que ef_catalogo_revendedor
+// Sale del Inventario sincronizado en la nube (ver supabase/fase-4d-bases-revendedor.sql).
+const efBases = () => ({ costo: 'Costo (valor unitario)', punto: pLabel('p2'), mayorista: pLabel('p3'), publico: pLabel('p1') + ' (cliente final)' });
+// igual que ef_catalogo_revendedor; toFixed evita que 13000 × 1,1 dé 14300,0000001 y suba a 14400
+const efRedondeo = (base, pct) => Math.ceil(+(base * (1 + pct / 100) / 100).toFixed(6)) * 100;
 function efVistaRevendedores() {
   if (EF.revendedores === null) return `<div class="alertbox y"><span class="em">⚙️</span><div>Falta correr <b>supabase/fase-4c-revendedores.sql</b> en Supabase (después de la Fase 4B). Los pasos están en docs/portal/fase-4c-revendedores.md.</div></div>`;
   return `<div class="alertbox b" style="margin-bottom:12px"><span class="em">🛍️</span><div>Cada revendedor tiene un <b>link privado</b>. Quien lo abre ve el catálogo con el precio base que elijas más el % de ganancia del revendedor, redondeado a la centena, y pide por WhatsApp <b>al revendedor</b>. Quien entra a la tienda normal sigue viendo los precios al público. La base y el % nunca llegan al navegador de quien abre el link.
@@ -5769,7 +5771,7 @@ function efVistaRevendedores() {
   <div class="toolbar"><div class="spacer"></div><button class="btn primary" onclick="efRevendedorForm()">➕ Nuevo revendedor</button></div>
   <div class="card"><div class="tbl-wrap"><table><thead><tr><th>Revendedor</th><th>WhatsApp</th><th>Base</th><th class="num">% ganancia</th><th>Link</th><th>Estado</th><th></th></tr></thead><tbody>
   ${EF.revendedores.map((r, k) => `<tr><td class="strong">${esc(r.nombre)}<div class="tiny muted">${esc(r.correo)}</div></td><td class="tiny">${esc(String(r.whatsapp).replace(/^57/, ''))}</td>
-    <td>${EF_BASE[r.base] || esc(r.base)}</td><td class="num">${efPct(r.pct)}</td>
+    <td>${esc(efBases()[r.base] || r.base)}</td><td class="num">${efPct(r.pct)}</td>
     <td style="white-space:nowrap"><button class="btn sm" onclick="efCopiarLinkRev(${k})" title="${esc(efLinkRev(r.codigo))}">🔗 Copiar</button> <a class="btn sm" href="${esc(efLinkRev(r.codigo))}" target="_blank" rel="noopener">Abrir</a></td>
     <td>${r.activo ? '<span class="tag g">Activo</span>' : '<span class="tag n">Inactivo</span>'}</td>
     <td style="white-space:nowrap"><button class="btn sm" onclick="efRevendedorForm(${k})">Editar</button> <button class="btn sm" onclick="efNuevoLinkRev(${k})">Nuevo link</button></td></tr>`).join('')
@@ -5792,11 +5794,11 @@ function efRevendedorForm(k) {
       <label class="field"><span>Correo de su cuenta *</span><input type="email" name="correo" maxlength="120" value="${esc(r.correo || '')}" ${nuevo ? '' : 'readonly'}></label>
       ${nuevo && EF.crearCuentas ? `<label class="field"><span>Contraseña inicial * <small class="muted">(mínimo 10; dásela al revendedor por un medio privado)</small></span>
         <div style="display:flex;gap:6px"><input name="clave" type="text" autocomplete="new-password" maxlength="72" value="${efClaveAleatoria()}" style="flex:1"><button type="button" class="btn sm" onclick="$('[name=clave]').value=efClaveAleatoria()">Generar</button></div></label>` : ''}
-      <div class="row c2"><label class="field"><span>Precio base *</span><select name="base">${Object.entries(EF_BASE).map(([b, t]) => `<option value="${b}" ${r.base === b ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <div class="row c2"><label class="field"><span>Precio base *</span><select name="base">${Object.entries(efBases()).map(([b, t]) => `<option value="${b}" ${r.base === b ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
       <label class="field"><span>% de ganancia del revendedor *</span><input type="number" name="pct" min="0" max="300" step="0.5" value="${esc(r.pct)}"></label></div>
       <div id="efRevEj" class="tiny muted" style="margin:-4px 0 10px"></div>
       <label class="field"><span><input type="checkbox" name="activo" ${r.activo !== false ? 'checked' : ''} style="width:auto;margin-right:6px">Link activo (desmarca para apagarlo de inmediato)</span></label>
-      <div class="tiny muted">Con base mayorista, el revendedor también ve los precios mayoristas al entrar a <b>/mayoristas</b>. Productos sin precio en la base salen como «Consultar precio».</div>`,
+      <div class="tiny muted">El precio base de cada producto sale del Inventario (costo, punto, mayorista o público). Productos sin ese precio salen como «Consultar precio». Con base costo, sus clientes pueden deducir tu costo. Con base mayorista, el revendedor también ve los precios mayoristas al entrar a <b>/mayoristas</b>.</div>`,
     onSubmit: async f => {
       const nombre = (f.nombre || '').trim(), correo = (f.correo || '').trim().toLowerCase(), wa = String(f.whatsapp || '').replace(/\D/g, ''), pct = Number(f.pct);
       if (nombre.length < 2) return toast('Escribe el nombre', '🚫');

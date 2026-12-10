@@ -63,7 +63,7 @@
     if (caja.hidden) return;
     const url = location.origin + '/c/' + r.codigo;
     $('#may-enlace-url').value = url;
-    $('#may-enlace-texto').textContent = `Quien abra este link ve el precio ${r.base === 'publico' ? 'público' : 'mayorista'} + ${Number(r.pct).toLocaleString('es-CO')} %, redondeado a la centena, y te pide por WhatsApp a ti.`;
+    $('#may-enlace-texto').textContent = `Quien abra este link ve el precio ${({ costo: 'de costo', punto: 'punto', mayorista: 'mayorista', publico: 'público' })[r.base] || r.base} + ${Number(r.pct).toLocaleString('es-CO')} %, redondeado a la centena, y te pide por WhatsApp a ti.`;
     $('#may-enlace-wa').href = 'https://wa.me/?text=' + encodeURIComponent('Mira mi catálogo con precios: ' + url);
   }
   async function cargarLink() {

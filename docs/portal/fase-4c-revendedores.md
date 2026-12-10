@@ -92,4 +92,4 @@ La prueba de la función cubre los permisos y las validaciones de crear cuenta.
 2. En el admin, llena el WhatsApp de cada asesor. Sin WhatsApp, sus pedidos van al número principal.
 
 ### Datos de pago que muestra la tienda
-Beneficiario Luz Estella Acosta (C.C. 38259012), Bancolombia ahorros 06843038601, llave Bre-B @luza9012, Nequi 3142223523. Están en `CUENTAS_PAGO` de `assets/js/app.js`. No se muestran en los links de revendedor: ahí el cliente le paga al revendedor.
+Beneficiario Luz Estrella Acosta (C.C. 38259012), Bancolombia ahorros 06843038601, llave Bre-B @luza9012, Nequi 3142223523. Están en `CUENTAS_PAGO` de `assets/js/app.js`. No se muestran en los links de revendedor: ahí el cliente le paga al revendedor.

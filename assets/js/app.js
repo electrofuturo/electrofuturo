@@ -603,7 +603,7 @@ function referenciaNueva(pref = 'EF') {
 // Datos de pago de Electrofuturo (los entregó la gerencia). En el link de un revendedor no se muestran:
 // el cliente le paga al revendedor.
 const CUENTAS_PAGO = [
-  ['Beneficiario', 'Luz Estella Acosta · C.C. 38259012'],
+  ['Beneficiario', 'Luz Estrella Acosta · C.C. 38259012'],
   ['Bancolombia ahorros', '06843038601'],
   ['Llave Bre-B', '@luza9012'],
   ['Nequi', '3142223523']

@@ -3,7 +3,7 @@ Allow: /
 Disallow: /admin
 Disallow: /cuenta
 Disallow: /mayoristas
-Disallow: /revendedor
+Disallow: /*?rev=
 Disallow: /c/
 Disallow: /api/
 

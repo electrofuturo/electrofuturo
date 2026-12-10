@@ -75,5 +75,21 @@ La prueba de la función cubre los permisos y las validaciones de crear cuenta.
 - `supabase/fase-4c-revendedores.sql`: tabla, funciones y permisos.
 - `api/crear-usuario.js`: crea la cuenta en Supabase Auth.
 - `admin.html`: pestaña Revendedores. En Cuentas, los revendedores se editan desde su pestaña.
-- `revendedor.html`, generado por `scripts/generar-paginas.mjs`: la página del link. `vercel.json` reescribe `/c/<código>` hacia ella.
+- La página del link es la misma tienda (`index.html`): `vercel.json` redirige `/c/<código>` a `/?rev=<código>` y `assets/js/app.js` entra en modo revendedor (ver Fase 4E abajo).
 - `assets/js/mayoristas.js`: el link (sin sesión) y la caja «Tu link para clientes» del portal.
+
+## Fase 4E: tienda igual para revendedores, envío con imagen y WhatsApp del asesor
+
+### Qué cambia
+- **Link de revendedor = la tienda completa.** `/c/<código>` abre la tienda normal con `?rev=<código>`: mismo catálogo, categorías, buscador, ficha y carrito, con los precios del revendedor y su WhatsApp. Se ocultan cursos, ubicación, asistente, redes y todo botón al WhatsApp de Electrofuturo. El carrito del revendedor se guarda aparte del carrito normal. Un código inválido muestra «Este link no está activo».
+- **Carrito (en todas partes):** Continuar → datos → enviar. Botones «Generar cotización (imagen)» y «Hablar con un asesor» (o «Hablar con <revendedor>»). Pago: Transferencia/Nequi, Acordar con un asesor, y Wompi deshabilitado con «Próximamente». Se quitó la verificación de pago simulada.
+- **Imagen tipo remisión** (`assets/js/remision.js`): logo, número, fecha, cliente, productos con SKU, subtotal, descuento, envío, total y, en la tienda normal, los datos de pago con la referencia.
+- **Envío:** en el celular se abre el menú de compartir con la imagen y el texto (se elige WhatsApp). En el computador la imagen se descarga y se abre el chat con el texto; el cliente adjunta la imagen. WhatsApp no permite adjuntar archivos desde un enlace.
+- **A qué WhatsApp va:** link de revendedor → el revendedor; pedido con código de asesor (`?asesor=AS-014`) que tenga WhatsApp → el asesor; si no → Electrofuturo.
+
+### Pasos (los haces tú)
+1. En Supabase → SQL Editor, ejecuta `supabase/fase-4e-whatsapp-asesor.sql` (después de 4B). Solo crea la función `ef_whatsapp_asesor`: recibe un código AS-xxx y devuelve el WhatsApp de ese asesor si está activo.
+2. En el admin, llena el WhatsApp de cada asesor. Sin WhatsApp, sus pedidos van al número principal.
+
+### Datos de pago que muestra la tienda
+Beneficiario Luz Estella Acosta (C.C. 38259012), Bancolombia ahorros 06843038601, llave Bre-B @luza9012, Nequi 3142223523. Están en `CUENTAS_PAGO` de `assets/js/app.js`. No se muestran en los links de revendedor: ahí el cliente le paga al revendedor.

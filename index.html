@@ -35,7 +35,7 @@
 @font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/poppins-600.woff2) format('woff2')}
 @font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/poppins-700.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/jetbrains-mono.woff2) format('woff2')}</style>
-<link rel="stylesheet" href="assets/css/estilos.css?v=19">
+<link rel="stylesheet" href="assets/css/estilos.css?v=20">
 <link rel="stylesheet" href="assets/css/chips-cat.css?v=16">
 <link rel="stylesheet" href="assets/css/glass.css?v=12">
 <link rel="preload" as="image" href="assets/img/hero/seq/d/001.webp?v=2" media="(min-width: 768px)">
@@ -760,6 +760,7 @@
     <div class="vista" id="vista-2">
       <div class="checkout">
         <div class="campo"><label>Cómo lo recibes</label></div>
+        <p class="rev-solo rev-nota" id="rev-entrega"></p>
         <div class="opciones" id="op-entrega">
           <button class="opcion sel" data-entrega="recogida" data-flete="0">
             <span class="radio"></span>
@@ -788,7 +789,7 @@
         <div class="campo">
           <label for="c-correo">Correo</label>
           <input id="c-correo" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com">
-          <p class="ayuda">Aquí te llegan las credenciales del portal de seguimiento.</p>
+          <p class="ayuda">Opcional.</p>
         </div>
         <div class="campo" id="campo-ciudad">
           <label for="c-ciudad">Ciudad</label>
@@ -798,29 +799,30 @@
           <label for="c-direccion">Dirección de entrega</label>
           <input id="c-direccion" autocomplete="street-address" placeholder="Calle 00 # 00-00, barrio">
         </div>
-        <div class="campo" style="margin-top:20px"><label>Método de pago</label></div>
-        <div class="opciones" id="op-pago">
-          <button class="opcion sel" data-pago="Bre-B">
-            <span class="radio"></span>
-            <span class="logo-pago" style="background:linear-gradient(135deg,#19C1D6,#0E93A5)">B</span>
-            <span class="txt"><b>Bre-B con llave</b><span>QR desde cualquier banco · inmediato</span></span>
-          </button>
-          <button class="opcion" data-pago="Bancolombia">
+        <div class="campo rev-oculto" style="margin-top:20px"><label>Método de pago</label></div>
+        <div class="opciones rev-oculto" id="op-pago">
+          <button class="opcion sel" data-pago="Transferencia">
             <span class="radio"></span>
             <span class="logo-pago" style="background:#FDDA24;color:#26262A">Bc</span>
-            <span class="txt"><b>Bancolombia</b><span>Transferencia o QR</span></span>
+            <span class="txt"><b>Transferencia o Nequi</b><span>Bancolombia, llave Bre-B o Nequi</span></span>
           </button>
-          <button class="opcion" data-pago="Lulo Bank">
+          <button class="opcion" data-pago="Asesor">
             <span class="radio"></span>
-            <span class="logo-pago" style="background:#2D2A6E">Lu</span>
-            <span class="txt"><b>Lulo Bank</b><span>Transferencia o QR</span></span>
+            <span class="logo-pago" style="background:#25D366">WA</span>
+            <span class="txt"><b>Acordar el pago con un asesor</b><span>Te escribimos por WhatsApp</span></span>
+          </button>
+          <button class="opcion deshabilitada" type="button" disabled aria-disabled="true">
+            <span class="radio"></span>
+            <span class="logo-pago" style="background:#2D2A6E">W</span>
+            <span class="txt"><b>Pagar en línea con Wompi</b><span>Tarjeta, PSE y más</span></span>
+            <span class="val">Próximamente</span>
           </button>
         </div>
         <div class="campo">
           <label for="c-notas">Notas del pedido (opcional)</label>
           <textarea id="c-notas" placeholder="Ej.: confirmar si la pantalla del Note 13 es INCELL o AMOLED"></textarea>
         </div>
-        <div class="campo">
+        <div class="campo rev-oculto">
           <label for="c-asesor">Código de asesor (opcional)</label>
           <input id="c-asesor" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej.: AS-014" aria-describedby="c-asesor-ayuda">
           <div class="ayuda" id="c-asesor-ayuda">Si un asesor de Electrofuturo te atendió, escribe su código.</div>
@@ -833,78 +835,47 @@
 
       </div>
     </div>
-    <!-- ---------- PASO 3: pago con QR ---------- -->
+    <!-- ---------- PASO 3: enviar el pedido ---------- -->
     <div class="vista" id="vista-3">
       <div class="checkout">
-        <div class="demo-aviso">
-          <span>⚠</span>
-          <div><b>Simulación</b>El QR y la verificación bancaria son de demostración. Al pulsar
-          «Ya pagué» el sistema simula la confirmación para que veas el flujo completo.</div>
+        <div class="envio-info">
+          <b>Así se envía tu pedido</b>
+          <p>Generamos una imagen con todos los datos del pedido y abrimos el WhatsApp de <b id="env-destino">Electrofuturo</b>.
+          En el celular eliges WhatsApp y el chat; en el computador la imagen se descarga para que la adjuntes.</p>
         </div>
-        <div class="qr-caja" id="qr-caja">
-          <div class="qr-marco">
-            <div class="placeholder">
-              <div class="cuadros">
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                <i></i><i></i><i></i><i></i><i></i>
-              </div>
-              <p>Aquí va el QR<br>de tu llave Bre-B</p>
-            </div>
-          </div>
-          <div class="qr-llave">
-            <div class="fila"><span>Método</span><b id="qr-metodo">Bre-B</b></div>
-            <div class="fila"><span>Llave</span><b>electrofuturo@correo.com</b></div>
-            <div class="fila"><span>Valor exacto</span><b id="qr-total">$0</b></div>
-          </div>
-          <div class="qr-ref">
-            <div class="et">Escribe esto en la descripción</div>
-            <div class="cod" id="qr-ref">EF-0000</div>
-            <div class="nota">Sin este código no podemos saber cuál pedido es tuyo
-              y la confirmación pasa a revisión manual.</div>
-          </div>
-          <button class="btn btn-primario btn-bloque" id="ya-pague">Ya hice el pago <span class="fl">→</span></button>
-        </div>
-        <div class="verificando" id="verificando">
-          <div class="aro"></div>
-          <p>Verificando el pago…</p>
-          <div class="paso-v" id="paso-verificacion">Consultando notificación bancaria</div>
+        <div class="pago-datos" id="pago-datos">
+          <h5>Datos de pago</h5>
+          <div class="fila"><span>Beneficiario</span><b>Luz Estella Acosta · C.C. 38259012</b></div>
+          <div class="fila"><span>Bancolombia ahorros</span><b>06843038601</b></div>
+          <div class="fila"><span>Llave Bre-B</span><b>@luza9012</b></div>
+          <div class="fila"><span>Nequi</span><b>3142223523</b></div>
+          <div class="fila total"><span>Valor exacto</span><b id="qr-total">$0</b></div>
+          <div class="fila"><span>Escribe en la descripción</span><b id="qr-ref">EF-0000</b></div>
+          <p class="nota">Paga cuando quieras y envía el comprobante en el mismo chat de WhatsApp. Confirmamos el pago antes de despachar.</p>
         </div>
       </div>
     </div>
-    <!-- ---------- PASO 4: confirmación ---------- -->
+    <!-- ---------- PASO 4: pedido enviado ---------- -->
     <div class="vista" id="vista-4">
       <div class="checkout">
         <div class="exito">
           <div class="check">✓</div>
-          <h3>Pago confirmado</h3>
-          <p>Pedido <b id="ok-numero">EF-0000</b> · <span id="ok-total">$0</span></p>
+          <h3>Pedido enviado</h3>
+          <p>Pedido <b id="ok-numero">—</b> · <span id="ok-total">$0</span></p>
         </div>
-        <div class="credenciales">
-          <h5>Acceso al portal de seguimiento</h5>
-          <div class="cr"><span>Usuario</span><b id="ok-usuario">—</b></div>
-          <div class="cr"><span>Clave temporal</span>
-            <span style="display:flex;gap:8px;align-items:center">
-              <b id="ok-clave">—</b>
-              <button class="copiar" id="copiar-clave">copiar</button>
-            </span>
-          </div>
-          <div class="cr" style="border:0;padding-top:12px">
-            <span style="font-size:.74rem;line-height:1.5">Te enviamos estos datos al correo y al WhatsApp.</span>
-          </div>
-        </div>
+        <p class="ok-txt">Si WhatsApp no se abrió o falta la imagen en el chat, usa estos botones.</p>
+        <a class="btn btn-wa btn-bloque" id="ok-chat" href="#" target="_blank" rel="noopener">Abrir el chat de WhatsApp</a>
+        <button class="btn btn-linea btn-bloque" id="ok-descargar" type="button" style="margin-top:8px">Descargar la imagen del pedido</button>
         <div class="tracking">
           <h5>Estado de tu pedido</h5>
           <div class="etapa hecha"><span class="punto">✓</span>
-            <span class="info"><b>Pedido recibido</b><span id="tr-fecha">Hoy</span></span></div>
-          <div class="etapa hecha"><span class="punto">✓</span>
-            <span class="info"><b>Pago confirmado</b><span>Verificado automáticamente</span></span></div>
+            <span class="info"><b>Pedido enviado</b><span id="tr-fecha">Hoy</span></span></div>
           <div class="etapa actual"><span class="punto">•</span>
-            <span class="info"><b>En empaque</b><span>Estamos alistando tu pedido</span></span></div>
+            <span class="info"><b>Pago por confirmar</b><span>Con el comprobante o lo que acuerden por WhatsApp</span></span></div>
           <div class="etapa pendiente"><span class="punto"></span>
-            <span class="info"><b>Enviado</b><span>Te damos el número de guía</span></span></div>
+            <span class="info"><b>En empaque</b><span>Después de confirmar el pago</span></span></div>
           <div class="etapa pendiente"><span class="punto"></span>
-            <span class="info"><b>Entregado</b><span id="tr-entrega">—</span></span></div>
+            <span class="info"><b>Enviado o listo para recoger</b><span>Te avisamos por WhatsApp</span></span></div>
         </div>
       </div>
     </div>
@@ -923,7 +894,8 @@
       <div class="pedido-total"><span>Total</span><span class="t" id="pedido-total">$0</span></div>
     </div>
     <button class="btn btn-primario btn-bloque" id="paso-siguiente" disabled>Continuar <span class="fl">→</span></button>
-    <button class="btn btn-wa btn-bloque" id="enviar-wa" style="display:none;margin-top:8px">Enviar el pedido por WhatsApp</button>
+    <button class="btn btn-linea btn-bloque" id="cotizar" style="display:none;margin-top:8px">Generar cotización (imagen)</button>
+    <button class="btn btn-wa btn-bloque" id="enviar-wa" style="display:none;margin-top:8px">Hablar con un asesor</button>
     <button class="volver" id="paso-atras" style="display:none">← Atrás</button>
     <p class="pedido-nota" id="pedido-nota">Es una cotización: no se cobra nada aquí.</p>
   </div>
@@ -979,7 +951,8 @@
 <script src="assets/js/productos.js?v=17"></script>
 <script src="assets/js/datos.js?v=16"></script>
 <script src="assets/js/nube.js?v=16"></script>
-<script src="assets/js/app.js?v=24"></script>
+<script src="assets/js/remision.js?v=1"></script>
+<script src="assets/js/app.js?v=25"></script>
 <script src="assets/js/extras.js?v=17"></script>
 <script src="assets/js/chips-cat.js?v=16"></script>
 <script src="assets/js/catpage.js?v=1"></script>
@@ -995,8 +968,8 @@
       if(a&&scroll!==false)p.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
     });
     if(scroll!==false)window.scrollTo({top:0,behavior:'smooth'});
-    if(id!=='inicio')history.replaceState(null,'','#'+id);
-    else history.replaceState(null,'',location.pathname);
+    if(id!=='inicio')history.replaceState(null,'',location.pathname+location.search+'#'+id);
+    else history.replaceState(null,'',location.pathname+location.search);
   }
   pills.forEach(function(p){p.addEventListener('click',function(e){e.preventDefault();go(this.dataset.sec)})});
   document.addEventListener('click',function(e){

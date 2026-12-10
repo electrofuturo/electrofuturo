@@ -2,10 +2,25 @@
    ELECTROFUTURO — app.js v2
    Datos · filtros facetados · checkout WhatsApp · asistente IA
    ============================================================ */
+/* Link privado de revendedor: /c/<código> redirige a /?rev=<código> (vercel.json).
+   La tienda muestra solo el catálogo, con los precios finales del revendedor y su WhatsApp.
+   La base y el % del revendedor nunca llegan aquí: ef_catalogo_revendedor solo devuelve el precio final. */
+const SUPA_TIENDA = { url: 'https://ookaxlbcycjtjgvgbepo.supabase.co', key: 'sb_publishable_gZZJKfkkIUe849h_zj_cSQ_uMDwrKAN' };
+const REV = (() => {
+  try { const c = (new URLSearchParams(location.search).get('rev') || '').toLowerCase(); return /^[a-z0-9]{10,16}$/.test(c) ? { codigo: c, datos: null } : null; }
+  catch (e) { return null; }
+})();
+const CLAVE_PEDIDO = REV ? 'ef_pedido_rev_' + REV.codigo : 'ef_pedido';   // cada catálogo tiene su propio carrito
+async function supaRpc(fn, args) {
+  const r = await fetch(`${SUPA_TIENDA.url}/rest/v1/rpc/${fn}`, { method: 'POST',
+    headers: { apikey: SUPA_TIENDA.key, Authorization: 'Bearer ' + SUPA_TIENDA.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
 const EF = {
   productos: [],
   fuente: 'local',
-  pedido: JSON.parse(localStorage.getItem('ef_pedido') || '[]'),
+  pedido: JSON.parse(localStorage.getItem(CLAVE_PEDIDO) || '[]'),
   paso: 1
 };
 const $  = (s, c = document) => c.querySelector(s);
@@ -57,7 +72,7 @@ async function cargarProductos() {
    Los SKU que todavía no se dieron de alta en inventario conservan su
    disponibilidad original: sin ficha no hay control de stock. */
 function aplicarInventario() {
-  if (typeof Datos === 'undefined') return;
+  if (REV || typeof Datos === 'undefined') return;   // en el link del revendedor mandan sus precios
   const inv = Datos.inventario();
   EF.productos.forEach(p => {
     const f = inv[p.sku];
@@ -146,7 +161,7 @@ function cardProducto(p) {
       <div class="sku">${p.sku}</div>
       <h3 data-ver="${p.sku}"><a href="${urlProducto(p)}">${esc(p.nombre)}</a></h3>
       <p class="marca-p">${esc(p.marca)} · ${esc(p.subcategoria)}</p>
-      <div class="pie"></div>
+      <div class="pie">${REV ? `<span class="prod-precio${p.precio == null ? ' nd' : ''}">${p.precio == null ? 'Consultar precio' : money(p.precio)}</span>` : ''}</div>
       <div class="prod-acciones">
         ${p.agotado
           ? '<span class="badge-agotado">Agotado</span>'
@@ -322,7 +337,7 @@ function abrirModal(sku) {
       ${p.linea === 'tecnica' ? '<span>Línea técnica</span>' : ''}
     </div>
     <div class="modal-precio">
-      <span class="u">Consulta precio y disponibilidad por WhatsApp</span>
+      ${REV && p.precio != null ? `<span class="v">${money(p.precio)}</span><span class="u">c/u · confirmamos disponibilidad por WhatsApp</span>` : '<span class="u">Consulta precio y disponibilidad por WhatsApp</span>'}
     </div>
     ${mods.length ? `<div class="modal-glosario">
       <h5>Qué significa esta referencia</h5>
@@ -386,11 +401,11 @@ const CHK = {
   paso: 1,
   entrega: 'recogida',
   flete: 0,
-  pago: 'Bre-B',
+  pago: 'Transferencia',
   referencia: null,
   numero: null
 };
-const NOMBRES_PASO = ['Verificar la orden', 'Entrega y pago', 'Realizar el pago', 'Pedido confirmado'];
+const NOMBRES_PASO = ['Verificar la orden', 'Entrega y pago', 'Enviar el pedido', 'Pedido enviado'];
 const guardar = () => {
   // OJO: nunca guardar aquí la imagen del producto (base64 pesado). El pedido en
   // localStorage solo lleva sku/nombre/precio/qty; la foto se busca en EF.productos
@@ -398,7 +413,7 @@ const guardar = () => {
   // de localStorage con 2-3 productos y el guardado fallaba en silencio: el producto
   // quedaba agregado en memoria pero el carrito no se actualizaba en pantalla.
   try {
-    localStorage.setItem('ef_pedido', JSON.stringify(EF.pedido));
+    localStorage.setItem(CLAVE_PEDIDO, JSON.stringify(EF.pedido));
   } catch (err) {
     console.error('No se pudo guardar el pedido en localStorage:', err);
   }
@@ -439,7 +454,7 @@ function cambiarQty(sku, d) {
 }
 const subtotal  = () => EF.pedido.reduce((a, x) => a + (x.precio || 0) * x.qty, 0);
 const unidades  = () => EF.pedido.reduce((a, x) => a + x.qty, 0);
-const descuento = () => { const u = unidades(); return u >= 12 ? .10 : u >= 5 ? .05 : 0; };
+const descuento = () => { if (REV) return 0; const u = unidades(); return u >= 12 ? .10 : u >= 5 ? .05 : 0; };
 const totalFinal = () => Math.round(subtotal() * (1 - descuento())) + (CHK.paso >= 2 ? CHK.flete : 0);
 function pintarPedido() {
   const n = unidades();
@@ -466,7 +481,7 @@ function pintarPedido() {
         <div class="info">
           <div class="sku">${i.sku}</div>
           <h4>${esc(i.nombre)}</h4>
-          <div class="pr">${money(i.precio)} c/u · ${money((i.precio || 0) * i.qty)}</div>
+          <div class="pr">${i.precio == null ? 'Precio por confirmar' : `${money(i.precio)} c/u · ${money(i.precio * i.qty)}`}</div>
         </div>
         <div class="qty">
           <button data-q="-1" data-sku="${i.sku}" aria-label="Quitar una unidad">−</button>
@@ -486,11 +501,11 @@ function pintarPedido() {
   $('#linea-flete').style.display = (CHK.paso >= 2 && CHK.flete) ? 'flex' : 'none';
   $('#p-flete').textContent = money(CHK.flete);
   $('#pedido-total').textContent = money(totalFinal());
-  const falta = n >= 12 ? 0 : n >= 5 ? 12 - n : 5 - n;
+  const falta = REV ? 0 : n >= 12 ? 0 : n >= 5 ? 12 - n : 5 - n;
   const av = $('#aviso-volumen');
   av.style.display = (falta && n) ? 'block' : 'none';
   if (falta && n) av.textContent = `Agrega ${falta} ${falta === 1 ? 'unidad' : 'unidades'} más y obtienes ${n >= 5 ? '10' : '5'} % de descuento.`;
-  if (CHK.paso === 1) $('#paso-siguiente').disabled = !EF.pedido.length;
+  if (CHK.paso === 1) { $('#paso-siguiente').disabled = !EF.pedido.length; $('#cotizar').style.display = EF.pedido.length ? '' : 'none'; }
 }
 /* ---------- Navegación entre pasos ---------- */
 function irPaso(n) {
@@ -505,11 +520,13 @@ function irPaso(n) {
   $('#paso-nombre').textContent = NOMBRES_PASO[n - 1];
   $('#paso-num').textContent = `Paso ${n} de 4`;
   $('#pedido-titulo').textContent = n === 4 ? 'Listo' : 'Mi pedido';
-  const sig = $('#paso-siguiente'), atras = $('#paso-atras'), wa = $('#enviar-wa');
+  const sig = $('#paso-siguiente'), atras = $('#paso-atras'), wa = $('#enviar-wa'), cot = $('#cotizar');
   const totales = $('#totales-pie'), nota = $('#pedido-nota');
   totales.style.display = n === 4 ? 'none' : '';
   atras.style.display = (n === 2 || n === 3) ? '' : 'none';
-  wa.style.display = 'none';
+  wa.style.display = n === 1 ? '' : 'none';
+  wa.textContent = REV ? 'Hablar con ' + (REV.datos ? REV.datos.nombre : 'el vendedor') : 'Hablar con un asesor';
+  cot.style.display = n === 1 && EF.pedido.length ? '' : 'none';
   sig.style.display = '';
   if (n === 1) {
     sig.innerHTML = 'Continuar <span class="fl">→</span>';
@@ -517,30 +534,25 @@ function irPaso(n) {
     nota.textContent = 'Es una cotización: no se cobra nada aquí.';
   }
   if (n === 2) {
-    sig.innerHTML = 'Ir al pago <span class="fl">→</span>';
+    sig.innerHTML = 'Revisar y enviar <span class="fl">→</span>';
     sig.disabled = false;
     nota.textContent = 'Confirmamos disponibilidad antes de despachar.';
   }
   if (n === 3) {
-    sig.style.display = 'none';
-    wa.style.display = '';
-    wa.textContent = 'Prefiero coordinar por WhatsApp';
-    nota.textContent = 'El pago se verifica solo; no tienes que enviar comprobante.';
+    sig.innerHTML = 'Enviar pedido por WhatsApp';
+    sig.disabled = false;
+    nota.textContent = 'Se genera la imagen del pedido y se abre WhatsApp.';
     prepararPago();
   }
   if (n === 4) {
     sig.innerHTML = 'Seguir comprando';
     sig.disabled = false;
-    atras.style.display = 'none';
-    wa.style.display = '';
-    wa.textContent = 'Escribirle a Electrofuturo';
-    nota.textContent = 'Guarda tus credenciales: te dan acceso al seguimiento.';
+    nota.textContent = '';
   }
   pintarPedido();
 }
 function validarDatos() {
-  const req = [['c-nombre', 1], ['c-telefono', 1], ['c-correo', 1],
-               ['c-direccion', CHK.entrega !== 'recogida']];
+  const req = [['c-nombre', 1], ['c-telefono', 1], ['c-direccion', !REV && CHK.entrega !== 'recogida']];
   let ok = true;
   req.forEach(([id, obligatorio]) => {
     const el = $('#' + id);
@@ -582,53 +594,46 @@ function validarAsesor() {
   else if (!ok) toast('El código de asesor se escribe así: AS-014');
   return ok;
 }
-const asesorPedido = () => { const c = asesorNorm($('#c-asesor')?.value); return c ? { codigo: c, origen: c === asesorGuardado() ? 'enlace' : 'manual' } : null; };
-/* ---------- Paso 3: pago ---------- */
-function referenciaNueva() {
+const asesorPedido = () => { if (REV) return null; const c = asesorNorm($('#c-asesor')?.value); return c ? { codigo: c, origen: c === asesorGuardado() ? 'enlace' : 'manual' } : null; };
+/* ---------- Paso 3: enviar el pedido ---------- */
+function referenciaNueva(pref = 'EF') {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // sin caracteres confundibles
-  return 'EF-' + Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
+  return pref + '-' + Array.from({ length: 4 }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
 }
+// Datos de pago de Electrofuturo (los entregó la gerencia). En el link de un revendedor no se muestran:
+// el cliente le paga al revendedor.
+const CUENTAS_PAGO = [
+  ['Beneficiario', 'Luz Estella Acosta · C.C. 38259012'],
+  ['Bancolombia ahorros', '06843038601'],
+  ['Llave Bre-B', '@luza9012'],
+  ['Nequi', '3142223523']
+];
 function prepararPago() {
   if (!CHK.referencia) CHK.referencia = referenciaNueva();
+  const transf = !REV && CHK.pago === 'Transferencia';
+  $('#pago-datos').style.display = transf ? '' : 'none';
   $('#qr-ref').textContent = CHK.referencia;
-  $('#qr-metodo').textContent = CHK.pago;
   $('#qr-total').textContent = money(totalFinal());
-  $('#qr-caja').style.display = '';
-  $('#verificando').classList.remove('activo');
+  destinoWA().then(d => { $('#env-destino').textContent = d.nombre; });
 }
-const PASOS_VERIFICACION = [
-  'Consultando notificación bancaria',
-  'Validando firma del remitente',
-  'Comparando monto con el pedido',
-  'Conciliando referencia ' 
-];
-function simularVerificacion() {
-  $('#qr-caja').style.display = 'none';
-  $('#verificando').classList.add('activo');
-  $('#enviar-wa').style.display = 'none';
-  let i = 0;
-  const et = $('#paso-verificacion');
-  const t = setInterval(() => {
-    i++;
-    if (i < PASOS_VERIFICACION.length) {
-      et.textContent = PASOS_VERIFICACION[i] + (i === 3 ? CHK.referencia : '');
-    } else {
-      clearInterval(t);
-      confirmarPedido();
-    }
-  }, 850);
+/* A qué WhatsApp va el pedido: revendedor (link privado) → asesor (código, si tiene WhatsApp) → Electrofuturo. */
+async function destinoWA() {
+  if (REV && REV.datos) return { numero: REV.datos.whatsapp, nombre: REV.datos.nombre };
+  const a = asesorPedido();
+  if (a) {
+    if (destinoWA.cache && destinoWA.cache.codigo === a.codigo) return destinoWA.cache.d;
+    let n = null;
+    try { n = await supaRpc('ef_whatsapp_asesor', { p_codigo: a.codigo }); } catch (e) { console.warn('WhatsApp del asesor:', e.message); }
+    const d = n ? { numero: n, nombre: 'tu asesor ' + a.codigo } : { numero: EF_CONFIG.WHATSAPP, nombre: 'Electrofuturo' };
+    destinoWA.cache = { codigo: a.codigo, d };
+    return d;
+  }
+  return { numero: EF_CONFIG.WHATSAPP, nombre: 'Electrofuturo' };
 }
-/* Deja el pedido en la base compartida (datos.js) para que aparezca en el
-   portal administrativo y en el portal del cliente, y reserve inventario. */
-function registrarPedido(correo) {
+/* Deja el pedido en la base compartida del navegador (datos.js) para el portal de seguimiento. */
+function registrarPedido() {
   const datos = {
-    cliente: {
-      nombre: $('#c-nombre').value.trim(),
-      telefono: $('#c-telefono').value.trim(),
-      correo,
-      ciudad: $('#c-ciudad').value.trim(),
-      direccion: $('#c-direccion').value.trim()
-    },
+    cliente: datosCliente(),
     items: EF.pedido.map(i => ({ sku: i.sku, nombre: i.nombre, precio: i.precio, qty: i.qty })),
     entrega: CHK.entrega === 'recogida' ? 'recoger' : 'envio',
     metodoPago: CHK.pago,
@@ -637,7 +642,7 @@ function registrarPedido(correo) {
     descuento: Math.round(subtotal() * descuento()),
     envio: CHK.flete,
     total: totalFinal(),
-    pagado: true,
+    pagado: false,                 // el pago se confirma a mano con el comprobante
     estado: 'confirmado',
     origen: 'web',
     asesor: asesorPedido(),
@@ -647,72 +652,149 @@ function registrarPedido(correo) {
     try { return Datos.crearPedido(datos, 'tienda').codigo; }
     catch (e) { console.error('No se pudo registrar el pedido:', e); }
   }
-  return 'EF-' + String(1040 + Math.floor(Math.random() * 900));
+  return referenciaNueva('EF');
 }
-function confirmarPedido() {
-  const correo = $('#c-correo').value.trim() || 'cliente@correo.com';
-  CHK.numero = registrarPedido(correo);
-  medir('generate_lead', { lead_source: 'pedido', transaction_id: CHK.numero, value: totalFinal(), items: EF.pedido.map(x => itemGA(EF.productos.find(p => p.sku === x.sku) || { sku: x.sku, nombre: x.nombre, precio: x.precio }, x.qty)) });
-  const clave = 'EF' + Math.random().toString(36).slice(2, 8).toUpperCase();
-  $('#ok-numero').textContent = CHK.numero;
-  $('#ok-total').textContent = money(totalFinal());
-  $('#ok-usuario').textContent = correo;
-  $('#ok-clave').textContent = clave;
-  $('#tr-fecha').textContent = new Date().toLocaleDateString('es-CO',
-    { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  const dias = CHK.entrega === 'recogida' ? 'Hoy mismo en tienda'
-             : CHK.entrega === 'ibague' ? 'Hoy en Ibagué' : 'En 1 a 3 días hábiles';
-  $('#tr-entrega').textContent = dias;
-  // El pedido queda guardado para el portal de seguimiento
-  const historial = JSON.parse(localStorage.getItem('ef_historial') || '[]');
-  historial.unshift({
-    numero: CHK.numero, referencia: CHK.referencia, fecha: new Date().toISOString(),
-    total: totalFinal(), items: EF.pedido, entrega: CHK.entrega, pago: CHK.pago, estado: 'en_empaque',
-    cliente: { nombre: $('#c-nombre').value.trim(), telefono: $('#c-telefono').value.trim(),
-               correo, ciudad: $('#c-ciudad').value.trim(), direccion: $('#c-direccion').value.trim() },
-    consentimiento: window.EF_consentimiento ? window.EF_consentimiento() : null
-  });
-  localStorage.setItem('ef_historial', JSON.stringify(historial.slice(0, 20)));
+const datosCliente = () => ({
+  nombre: $('#c-nombre').value.trim(), telefono: $('#c-telefono').value.trim(), correo: $('#c-correo').value.trim(),
+  ciudad: $('#c-ciudad').value.trim(), direccion: $('#c-direccion').value.trim()
+});
+const ENTREGA_TXT = { recogida: 'Recogida en tienda', ibague: 'Domicilio en Ibagué', nacional: 'Envío nacional', convenir: 'A convenir' };
+const PAGO_TXT = p => p === 'Transferencia' ? 'Transferencia o Nequi' : p === 'Asesor' ? 'Acordar con un asesor' : p;
+function textoPedido(tipo, numero) {
+  const c = datosCliente(), sub = subtotal(), d = descuento(), conDatos = CHK.paso >= 2;
+  const lineas = EF.pedido.map(i => `• ${i.qty}× ${i.nombre}\n   ${i.sku} — ${i.precio == null ? 'precio por confirmar' : money(i.precio) + ' c/u'}`);
+  const _ = '§';   // separa bloques; las líneas vacías ('') son datos que no se llenaron
+  return [
+    REV && REV.datos ? `*${tipo} · CATÁLOGO DE ${REV.datos.nombre.toUpperCase()}*` : `*${tipo} ELECTROFUTURO*`,
+    numero,
+    CHK.referencia && tipo === 'PEDIDO' && !REV ? `Referencia de pago: ${CHK.referencia}` : '',
+    _,
+    conDatos && c.nombre ? `*Cliente:* ${c.nombre}` : '',
+    conDatos && c.telefono ? `*WhatsApp:* ${c.telefono}` : '',
+    conDatos && c.ciudad ? `*Ciudad:* ${c.ciudad}` : '',
+    conDatos && c.direccion ? `*Dirección:* ${c.direccion}` : '',
+    conDatos ? `*Entrega:* ${ENTREGA_TXT[CHK.entrega]}` : '',
+    conDatos ? `*Pago:* ${PAGO_TXT(CHK.pago)}` : '',
+    conDatos && $('#c-notas').value.trim() ? `*Notas:* ${$('#c-notas').value.trim()}` : '',
+    asesorPedido() ? `*Asesor:* ${asesorPedido().codigo}` : '',
+    _,
+    '*Productos*',
+    lineas.join('\n'),
+    _,
+    `Subtotal: ${money(sub)}`,
+    d ? `Descuento por volumen (${Math.round(d * 100)}%): − ${money(Math.round(sub * d))}` : '',
+    conDatos && CHK.flete ? `Envío: ${money(CHK.flete)}` : '',
+    `*Total: ${money(totalFinal())}*`,
+    _,
+    tipo === 'PEDIDO' ? 'Te envío la imagen del pedido.' : 'Te envío la imagen de la cotización.',
+    tipo === 'PEDIDO' && !REV && CHK.pago === 'Transferencia' ? 'En este chat te envío el comprobante de pago.' : ''
+  ].filter(Boolean).join('\n').replace(/(§\n?)+/g, '\n').trim();
+}
+function datosRemision(tipo, numero) {
+  const c = datosCliente(), sub = subtotal(), d = descuento(), conDatos = CHK.paso >= 2;
+  const telDe = n => String(n).replace(/^57/, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3');
+  return destinoWA().then(dest => ({
+    tipo, numero, fecha: new Date(),
+    vende: REV && REV.datos
+      ? { titulo: 'Catálogo de ' + REV.datos.nombre, lineas: ['WhatsApp ' + telDe(REV.datos.whatsapp)] }
+      : { titulo: 'Electrofuturo · Smart Tecnología', lineas: ['NIT 38259012-1 · Cra. 6 #18-49, Local 3, Edificio Belvedere, Ibagué', 'WhatsApp ' + telDe(dest.numero)] },
+    cliente: conDatos ? c : null,
+    entrega: conDatos ? ENTREGA_TXT[CHK.entrega] : null,
+    pago: conDatos ? PAGO_TXT(CHK.pago) : null,
+    asesor: asesorPedido() ? asesorPedido().codigo : null,
+    notas: conDatos ? $('#c-notas').value.trim() : '',
+    items: EF.pedido.map(i => ({ qty: i.qty, nombre: i.nombre, sku: i.sku, precio: i.precio })),
+    subtotal: sub, descuento: Math.round(sub * d), descuentoPct: Math.round(d * 100),
+    envio: conDatos ? CHK.flete : 0, total: totalFinal(),
+    cuentas: REV ? null : CUENTAS_PAGO.concat(tipo === 'PEDIDO' && CHK.referencia ? [['Referencia de pago', CHK.referencia]] : []),
+    pie: (tipo === 'COTIZACIÓN' ? 'Cotización sin reserva de inventario. ' : '') +
+      (REV ? `Precios en pesos colombianos, sujetos a disponibilidad. Atiende: ${REV.datos.nombre}.`
+           : 'Precios en pesos colombianos, sujetos a disponibilidad y a confirmación por WhatsApp. Confirmamos el pago antes de despachar.')
+  }));
+}
+/* Genera la imagen y la envía (compartir en celular; descargar + abrir chat en computador). */
+async function enviarDocumento(tipo) {
+  if (!EF.pedido.length) return toast('Agrega productos primero');
+  if (!window.EFRemision) return toast('No se pudo preparar la imagen. Recarga la página.');
+  // El chat se abre en el mismo clic para que el navegador no lo bloquee
+  const ventana = EFRemision.esCelular() ? null : window.open('about:blank', '_blank');
+  try {
+    const numero = tipo === 'PEDIDO' ? (REV ? referenciaNueva('PED') : registrarPedido()) : referenciaNueva('COT');
+    const [dest, datos] = await Promise.all([destinoWA(), datosRemision(tipo, numero)]);
+    const blob = await EFRemision.generar(datos);
+    const texto = textoPedido(tipo, numero);
+    const archivo = (tipo === 'PEDIDO' ? 'pedido-' : 'cotizacion-') + numero + '.png';
+    CHK.ultimo = { blob, archivo, texto, dest };
+    await EFRemision.enviar({ blob, archivo, texto, numero: dest.numero, ventana });
+    return numero;
+  } catch (e) {
+    if (ventana) ventana.close();
+    console.error('Envío del pedido:', e);
+    toast('No se pudo generar la imagen. Intenta de nuevo.');
+    return null;
+  }
+}
+async function enviarPedido() {
+  const total = totalFinal();
+  const numero = await enviarDocumento('PEDIDO');
+  if (!numero) return;
+  CHK.numero = numero;
+  medir('generate_lead', { lead_source: 'pedido', transaction_id: numero, value: total, items: EF.pedido.map(x => itemGA(EF.productos.find(p => p.sku === x.sku) || { sku: x.sku, nombre: x.nombre, precio: x.precio }, x.qty)) });
+  $('#ok-numero').textContent = numero;
+  $('#ok-total').textContent = money(total);
+  $('#ok-chat').href = EFRemision.chat(CHK.ultimo.dest.numero, CHK.ultimo.texto);
+  $('#ok-chat').textContent = 'Abrir el chat con ' + CHK.ultimo.dest.nombre;
+  $('#tr-fecha').textContent = new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  if (!REV) {
+    const historial = JSON.parse(localStorage.getItem('ef_historial') || '[]');
+    historial.unshift({ numero, referencia: CHK.referencia, fecha: new Date().toISOString(), total, items: EF.pedido,
+      entrega: CHK.entrega, pago: CHK.pago, estado: 'pendiente_pago', cliente: datosCliente(),
+      consentimiento: window.EF_consentimiento ? window.EF_consentimiento() : null });
+    localStorage.setItem('ef_historial', JSON.stringify(historial.slice(0, 20)));
+  }
   EF.pedido = [];
-  localStorage.setItem('ef_pedido', '[]');
-  aplicarInventario();
+  localStorage.setItem(CLAVE_PEDIDO, '[]');
   pintarCatalogo();
   irPaso(4);
 }
-function enviarWhatsApp() {
-  const nombre = $('#c-nombre').value.trim() || 'Cliente';
-  const tel    = $('#c-telefono').value.trim();
-  const ciudad = $('#c-ciudad').value.trim();
-  const dir    = $('#c-direccion').value.trim();
-  const notas  = $('#c-notas').value.trim();
-  const sub = subtotal(), d = descuento();
-  const entregaTxt = { recogida: 'Recogida en tienda', ibague: 'Domicilio en Ibagué',
-                       nacional: 'Envío nacional' }[CHK.entrega];
-  const lineas = (EF.pedido.length ? EF.pedido : (JSON.parse(localStorage.getItem('ef_historial') || '[]')[0]?.items || []))
-    .map(i => `• ${i.qty}× ${i.nombre}\n   ${i.sku} — ${money(i.precio)} c/u`);
-  const txt = [
-    '*PEDIDO ELECTROFUTURO*',
-    CHK.numero ? `Pedido ${CHK.numero}` : '',
-    CHK.referencia ? `Referencia ${CHK.referencia}` : '',
-    '',
-    `*Cliente:* ${nombre}`,
-    tel ? `*WhatsApp:* ${tel}` : '',
-    ciudad ? `*Ciudad:* ${ciudad}` : '',
-    dir ? `*Dirección:* ${dir}` : '',
-    `*Entrega:* ${entregaTxt}`,
-    `*Pago:* ${CHK.pago}`,
-    notas ? `*Notas:* ${notas}` : '',
-    asesorPedido() ? `*Asesor:* ${asesorPedido().codigo} (${asesorPedido().origen === 'enlace' ? 'enlace' : 'código escrito'})` : '',
-    '',
-    '*Productos*',
-    lineas.join('\n'),
-    '',
-    `Subtotal: ${money(sub)}`,
-    d ? `Descuento por volumen (${d * 100}%): − ${money(Math.round(sub * d))}` : '',
-    CHK.flete ? `Envío: ${money(CHK.flete)}` : '',
-    `*Total: ${money(totalFinal())}*`
-  ].filter(Boolean).join('\n');
-  window.open(`https://wa.me/${EF_CONFIG.WHATSAPP}?text=${encodeURIComponent(txt)}`, '_blank');
+/* «Hablar con un asesor»: abre el chat con la lista del pedido, sin imagen. */
+async function hablarAsesor() {
+  const ventana = window.open('about:blank', '_blank');
+  const d = await destinoWA();
+  const items = EF.pedido.map(i => `• ${i.qty}× ${i.nombre} (${i.sku})`).join('\n');
+  const txt = REV ? `Hola ${REV.datos.nombre}, tengo una pregunta sobre tu catálogo.` : 'Hola, quiero hablar con un asesor de Electrofuturo.';
+  const url = EFRemision.chat(d.numero, items ? `${txt}\n\nEstoy mirando:\n${items}` : txt);
+  if (ventana) ventana.location.href = url; else window.open(url, '_blank');
+}
+/* ---------- Link de revendedor ---------- */
+async function iniciarRevendedor() {
+  document.body.classList.add('modo-rev');
+  try { REV.datos = await supaRpc('ef_catalogo_revendedor', { p_codigo: REV.codigo }); }
+  catch (e) { console.warn('Catálogo del revendedor:', e.message); REV.datos = null; }
+  const cat = $('#catalogo .wrap');
+  if (!REV.datos) {
+    document.body.classList.add('rev-inactivo');
+    $('.ef-tab[data-tab="catalogo"]')?.insertAdjacentHTML('afterbegin', '<div class="rev-inactivo-msj"><h2>Este link no está activo</h2><p>Pídele a quien te lo envió un link nuevo.</p></div>');
+    return;
+  }
+  const { nombre, whatsapp, precios = {} } = REV.datos;
+  EF_CONFIG.WHATSAPP = whatsapp;
+  $$('a[href*="wa.me/"], [data-wa]').forEach(a => { a.href = 'https://wa.me/' + whatsapp; });
+  EF.productos.forEach(p => { p.precio = precios[p.sku] ?? null; });
+  EF.pedido.forEach(i => { i.precio = precios[i.sku] ?? null; });   // por si cambió desde la última visita
+  document.title = 'Catálogo de ' + nombre + ' | Electrofuturo';
+  if (cat) {
+    const ey = $('.eyebrow', cat), h2 = $('h2', cat), p = $('h2 + p', cat);
+    if (ey) ey.textContent = 'Catálogo de ' + nombre;
+    if (h2) h2.textContent = 'Busca por modelo y pide por WhatsApp';
+    if (p) p.textContent = 'Agrega productos al pedido y envíalo. ' + nombre + ' te confirma disponibilidad, entrega y pago.';
+  }
+  const aut = $('#c-datos')?.closest('label')?.querySelector('b');
+  if (aut) aut.textContent = nombre;
+  const ent = $('#rev-entrega'); if (ent) ent.textContent = nombre + ' acuerda contigo la entrega y el pago por WhatsApp.';
+  CHK.entrega = 'convenir'; CHK.flete = 0; CHK.pago = 'Acordar con ' + nombre;
+  $('#campo-direccion').style.display = '';
+  $('#c-ciudad').value = '';
 }
 const abrirPedido = v => {
   $('#pedido').classList.toggle('abierto', v);
@@ -798,6 +880,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('#anio').textContent = new Date().getFullYear();
     $$('[data-wa]').forEach(a => a.href = 'https://wa.me/' + EF_CONFIG.WHATSAPP);
     await cargarProductos();
+    if (REV) await iniciarRevendedor();
     pintarConteos();
     pintarDestacados();
     pintarCatalogo();
@@ -863,8 +946,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (t.closest('#abrir-pedido'))    return abrirPedido(true);
     if (t.closest('#cerrar-pedido'))   return abrirPedido(false);
     if (t.closest('#pedido-fondo'))    return abrirPedido(false);
-    if (t.closest('#enviar-wa'))       return enviarWhatsApp();
-    if (t.closest('#ya-pague'))        return simularVerificacion();
+    if (t.closest('#enviar-wa'))       return hablarAsesor();
+    if (t.closest('#cotizar'))         return enviarDocumento('COTIZACIÓN');
+    if (t.closest('#ok-descargar'))    return CHK.ultimo && EFRemision.descargar(CHK.ultimo.blob, CHK.ultimo.archivo);
     const entrega = t.closest('[data-entrega]');
     if (entrega) {
       CHK.entrega = entrega.dataset.entrega;
@@ -890,14 +974,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         return irPaso(3);
       }
+      if (CHK.paso === 3) return enviarPedido();
       if (CHK.paso === 4) return abrirPedido(false);
       return;
     }
     if (t.closest('#paso-atras')) return irPaso(CHK.paso - 1);
-    if (t.closest('#copiar-clave')) {
-      navigator.clipboard?.writeText($('#ok-clave').textContent);
-      return toast('Clave copiada');
-    }
     if (t.closest('#toggle-filtros'))  return $('#filtros').classList.toggle('abierto');
     if (t.closest('#limpiar-filtros')) {
       Object.assign(estado, { categorias: [], subcategorias: [], marcas: [], soloDisponibles: false });

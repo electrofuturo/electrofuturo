@@ -36,7 +36,7 @@
       ]
     },
     {
-      "source": "/(admin|cuenta|mayoristas|revendedor|c/)(.*)",
+      "source": "/(admin|cuenta|mayoristas|c/)(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -79,12 +79,28 @@
           "value": "public, max-age=0, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "rev"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
-  "rewrites": [
+  "redirects": [
     {
       "source": "/c/:codigo",
-      "destination": "/revendedor"
+      "destination": "/?rev=:codigo",
+      "permanent": false
     }
   ]
 }

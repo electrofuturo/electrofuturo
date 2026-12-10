@@ -1246,3 +1246,34 @@ body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opa
   .pill-nav,.nav-ic,.btn-admin,.nav-puntos .punto{transition:none}
   .pill-nav:hover,.nav-ic:hover,.btn-admin:hover{transform:none}
 }
+
+/* ===== Envío del pedido (imagen + WhatsApp) y Wompi próximamente ===== */
+.opcion.deshabilitada{opacity:.55;cursor:not-allowed}
+.opcion.deshabilitada:hover{border-color:var(--linea);background:none}
+.envio-info{background:var(--cian-brisa);border-radius:14px;padding:14px 16px;font-size:.84rem;line-height:1.5}
+.envio-info p{margin:6px 0 0;color:var(--grafito)}
+.pago-datos{margin-top:14px;border:1px solid var(--linea);border-radius:14px;padding:14px 16px}
+.pago-datos h5{margin:0 0 8px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--cian-hondo)}
+.pago-datos .fila{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--linea);font-size:.84rem}
+.pago-datos .fila span{color:var(--gris)}
+.pago-datos .fila b{text-align:right;overflow-wrap:anywhere}
+.pago-datos .fila.total b{color:var(--cian-hondo);font-size:1rem}
+.pago-datos .nota{margin:10px 0 0;font-size:.76rem;color:var(--gris);line-height:1.5}
+.ok-txt{font-size:.8rem;color:var(--gris);margin:4px 0 12px;text-align:center}
+/* ===== Link privado de revendedor (/?rev=…) ===== */
+.rev-solo{display:none}
+.prod-precio{font-family:var(--mono);font-weight:700;color:var(--tinta);font-size:.95rem}
+.modal-precio .v{display:block;font-family:var(--mono);font-weight:700;font-size:1.5rem;color:var(--tinta)}
+body.modo-rev .rev-solo{display:block}
+body.modo-rev .rev-oculto,body.modo-rev #op-entrega,body.modo-rev .anuncio,body.modo-rev .nav-pills,body.modo-rev .nav-puntos,
+body.modo-rev .btn-admin,body.modo-rev .nav-acciones a[href="cuenta.html"],body.modo-rev .footer-grid,body.modo-rev .credito,
+body.modo-rev .flot-ig,body.modo-rev .flot-tt,body.modo-rev .flot-fb,body.modo-rev .ia-btn,body.modo-rev .efa-root{display:none!important}
+body.modo-rev .ef-tab{display:none!important}
+body.modo-rev .ef-tab[data-tab="catalogo"]{display:block!important}
+body.modo-rev .ef-tab[data-tab="catalogo"] section:not(#catalogo){display:none!important}
+.rev-nota{background:var(--cian-brisa);border-radius:12px;padding:12px 14px;font-size:.84rem;margin:0 0 12px}
+.rev-inactivo-msj{text-align:center;padding:60px 0}
+.rev-inactivo-msj h2{margin-bottom:8px}
+body.rev-inactivo .ef-tab[data-tab="catalogo"] > :not(.rev-inactivo-msj),body.rev-inactivo #abrir-pedido,body.rev-inactivo .nav-wa,body.rev-inactivo .flotantes,body.rev-inactivo #carrito-flotante{display:none!important}
+.prod-precio.nd{color:var(--gris);font-weight:500;font-size:.8rem;font-family:inherit}
+#pedido.abierto ~ .flotantes,#pedido.abierto ~ .efa-root{display:none}

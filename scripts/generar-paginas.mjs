@@ -360,38 +360,6 @@ fs.writeFileSync(path.join(RAIZ, 'mayoristas.html'), cabeza({ titulo: `Portal de
 <script src="/assets/js/mayoristas.js?v=4" defer></script>
 ` + pie());
 
-// Link privado de un revendedor (/c/<código>, reescrito a esta página): precios calculados por la base, pedido al WhatsApp del revendedor.
-fs.writeFileSync(path.join(RAIZ, 'revendedor.html'), cabeza({ titulo: `Catálogo | ${MARCA}`, desc: 'Catálogo de productos Electrofuturo.', canon: '/revendedor', noindex: true, simple: true }) + `
-<section class="cont may" data-revendedor aria-live="polite">
-  <div id="may-entrar" class="may-caja" hidden>
-    <h1>Este link no está activo</h1>
-    <p>Pídele a quien te lo envió un link nuevo.</p>
-  </div>
-  <div id="may-cargando" class="may-caja"><p>Cargando…</p></div>
-  <div id="may-sin" class="may-caja" hidden></div>
-  <div id="may-portal" hidden>
-    <div class="may-barra"><div><span id="may-etiqueta" class="may-etiqueta">Catálogo de</span><span id="may-cuenta" class="may-cuenta"></span></div></div>
-    <h1 class="may-titulo">Catálogo</h1>
-    <div class="may-filtros">
-      <div class="campo"><label for="may-buscar">Buscar</label><input id="may-buscar" type="search" placeholder="Nombre o código" autocomplete="off"></div>
-      <div class="campo"><label for="may-cat">Categoría</label><select id="may-cat"><option value="">Todas</option></select></div>
-    </div>
-    <div class="may-cuerpo">
-      <div><p id="may-conteo" class="may-nota"></p><ul id="may-lista" class="rejilla may-rejilla"></ul></div>
-      <aside class="may-pedido" aria-labelledby="may-pedido-t">
-        <h2 id="may-pedido-t">Tu pedido</h2>
-        <ul id="may-items" class="may-items"></ul>
-        <p id="may-total" class="may-total"></p>
-        <div class="campo"><label for="may-notas">Notas (opcional)</label><textarea id="may-notas" rows="2" maxlength="400"></textarea></div>
-        <button id="may-enviar" class="btn btn-prim" type="button" disabled>Pedir por WhatsApp</button>
-        <p class="may-nota">Los pedidos de este catálogo los atiende <span data-rev-nombre></span> por WhatsApp, que confirma disponibilidad. Precios en pesos colombianos.</p>
-      </aside>
-    </div>
-    <a id="may-ir" class="btn btn-prim may-ir" href="#may-pedido-t" hidden></a>
-  </div>
-</section>
-<script src="/assets/js/mayoristas.js?v=4" defer></script>
-` + pie({ simple: true }));
 
 // Redirecciones 301: si un producto cambia de URL (por ejemplo, al editar su nombre), la vieja apunta a la nueva
 const fUrls = path.join(RAIZ, 'scripts/urls-producto.json');

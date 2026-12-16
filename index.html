@@ -35,8 +35,8 @@
 @font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/poppins-600.woff2) format('woff2')}
 @font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/poppins-700.woff2) format('woff2')}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/jetbrains-mono.woff2) format('woff2')}</style>
-<link rel="stylesheet" href="assets/css/estilos.css?v=20">
-<link rel="stylesheet" href="assets/css/chips-cat.css?v=16">
+<link rel="stylesheet" href="assets/css/estilos.css?v=21">
+<link rel="stylesheet" href="assets/css/chips-cat.css?v=17">
 <link rel="stylesheet" href="assets/css/glass.css?v=12">
 <link rel="preload" as="image" href="assets/img/hero/seq/d/001.webp?v=2" media="(min-width: 768px)">
 <link rel="preload" as="image" href="assets/img/hero/seq/m/001.webp?v=2" media="(max-width: 767px)">
@@ -85,6 +85,7 @@
   <div class="nav-pills" id="nav-pills">
       <a class="pill-nav activa" href="#top" data-sec="inicio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8"/><path d="M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9"/></svg><span>Inicio</span></a>
       <a class="pill-nav" href="#catalogo" data-sec="catalogo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z"/><path d="M3 8.5 12 13l9-4.5M12 13v7"/></svg><span>Catálogo</span></a>
+      <a class="pill-nav" href="#marcas" data-sec="marcas"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z"/></svg><span>Marcas</span></a>
       <a class="pill-nav" href="#cotizador" data-sec="cotizador"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><span>Cotizar</span></a>
       <a class="pill-nav" href="#tecnica" data-sec="tecnica"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5a4 4 0 0 0-5.3 5.3L4 15v5h5l5.2-5.2a4 4 0 0 0 5.3-5.3l-2.8 2.8-2.2-2.2z"/></svg><span>Línea técnica</span></a>
       <a class="pill-nav" href="#academy" data-sec="academy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 4.5l9 4-9 4z"/><path d="M7 11v5c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-5"/></svg><span>Cursos</span></a>
@@ -346,6 +347,96 @@
 <!-- app.js lee #f-disponibles al pintar; los filtros laterales ya no se muestran -->
 <input type="checkbox" id="f-disponibles" hidden>
 </div><!-- /ef-tab catalogo -->
+<!-- ======================= MARCAS ALIADAS ======================= -->
+<div class="ef-tab" data-tab="marcas">
+<section class="seccion" id="marcas">
+  <div class="wrap">
+    <div class="seccion-head centro reveal">
+      <div>
+        <p class="eyebrow">Marcas aliadas</p>
+        <h2>Nuestras marcas aliadas</h2>
+        <p>Entra a una marca y mira solo sus productos, organizados por categoría.</p>
+      </div>
+    </div>
+<!-- MARCAS:INICIO (lo escribe scripts/generar-paginas.mjs desde scripts/marcas.json; no editar a mano) -->
+    <div class="marcas-grid">
+      <a class="marca-card" href="/marcas/movisun" style="--m-acento:#4a62c8">
+        <span class="marca-card-logo" style="background:#26316f"><img src="assets/img/marcas/movisun.webp" alt="Movisun" width="348" height="269" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Movisun</b><small>84 productos</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/1hora" style="--m-acento:#0c9ce4">
+        <span class="marca-card-logo" style="background:#000000"><img src="assets/img/marcas/1hora.webp" alt="1Hora" width="720" height="262" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>1Hora</b><small>19 productos</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/ldnio" style="--m-acento:#e46c24">
+        <span class="marca-card-logo" style="background:#ffffff"><img src="assets/img/marcas/ldnio.webp" alt="LDNIO" width="344" height="125" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>LDNIO</b><small>17 productos</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/igoma" style="--m-acento:#0c9ce4">
+        <span class="marca-card-logo" style="background:#000000"><img src="assets/img/marcas/igoma.webp" alt="Igoma" width="720" height="274" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Igoma</b><small>15 productos</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/xiaomi" style="--m-acento:#fc6c0c">
+        <span class="marca-card-logo" style="background:#000000"><img src="assets/img/marcas/xiaomi.webp" alt="Xiaomi" width="720" height="281" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Xiaomi</b><small>8 productos</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/g-tide" style="--m-acento:#0c9ce4">
+        <span class="marca-card-logo" style="background:#ffffff"><img src="assets/img/marcas/g-tide.webp" alt="G-Tide" width="720" height="263" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>G-Tide</b><small>7 productos</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/mobulaa" style="--m-acento:#13a8c4">
+        <span class="marca-card-logo" style="background:#ffffff"><img src="assets/img/marcas/mobulaa.webp" alt="Mobulaa" width="589" height="242" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Mobulaa</b><small>3 productos</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/ezviz" style="--m-acento:#cc246c">
+        <span class="marca-card-logo" style="background:#ffffff"><img src="assets/img/marcas/ezviz.webp" alt="EZVIZ" width="344" height="129" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>EZVIZ</b><small>2 productos</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/allicase" style="--m-acento:#e40c84">
+        <span class="marca-card-logo" style="background:#000000"><img src="assets/img/marcas/allicase.webp" alt="Allicase" width="555" height="480" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Allicase</b><small>1 producto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/ubu" style="--m-acento:#3cb4cc">
+        <span class="marca-card-logo" style="background:#ffffff"><img src="assets/img/marcas/ubu.webp" alt="UBU" width="439" height="242" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>UBU</b><small>1 producto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/cubot" style="--m-acento:#0c9ce4">
+        <span class="marca-card-logo" style="background:#000000"><img src="assets/img/marcas/cubot.webp" alt="Cubot" width="632" height="186" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Cubot</b><small>Muy pronto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/honor" style="--m-acento:#0cb4fc">
+        <span class="marca-card-logo" style="background:#000000"><img src="assets/img/marcas/honor.webp" alt="Honor" width="720" height="236" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Honor</b><small>Muy pronto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/innovall" style="--m-acento:#fce40c">
+        <span class="marca-card-logo" style="background:#ffffff"><img src="assets/img/marcas/innovall.webp" alt="Innovall" width="720" height="392" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Innovall</b><small>Muy pronto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/mecanico" style="--m-acento:#0c249c">
+        <span class="marca-card-logo" style="background:#ffffff"><img src="assets/img/marcas/mecanico.webp" alt="Mec�nico" width="552" height="480" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Mec�nico</b><small>Muy pronto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/movix" style="--m-acento:#249ce4">
+        <span class="marca-card-logo" style="background:#0a0a0a"><img src="assets/img/marcas/movix.webp" alt="Movix" width="720" height="303" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>Movix</b><small>Muy pronto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/onedigital" style="--m-acento:#84cc3c">
+        <span class="marca-card-logo" style="background:#000000"><img src="assets/img/marcas/onedigital.webp" alt="OneDigital" width="720" height="228" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>OneDigital</b><small>Muy pronto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/publifuturo" style="--m-acento:#0c3ccc">
+        <span class="marca-card-logo" style="background:#fefefe"><img src="assets/img/marcas/publifuturo.webp" alt="PubliFuturo" width="720" height="224" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>PubliFuturo</b><small>Muy pronto</small></span>
+      </a>
+      <a class="marca-card" href="/marcas/rf4" style="--m-acento:#0c6c6c">
+        <span class="marca-card-logo" style="background:#000000"><img src="assets/img/marcas/rf4.webp" alt="RF4" width="572" height="346" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>RF4</b><small>Muy pronto</small></span>
+      </a>
+    </div>
+<!-- MARCAS:FIN -->
+  </div>
+</section>
+</div><!-- /ef-tab marcas -->
 <!-- ======================= 9. COTIZADOR ======================= -->
 <div class="ef-tab" data-tab="cotizador">
 <section class="seccion gris" id="cotizador">
@@ -952,9 +1043,9 @@
 <script src="assets/js/datos.js?v=16"></script>
 <script src="assets/js/nube.js?v=16"></script>
 <script src="assets/js/remision.js?v=1"></script>
-<script src="assets/js/app.js?v=26"></script>
+<script src="assets/js/app.js?v=27"></script>
 <script src="assets/js/extras.js?v=17"></script>
-<script src="assets/js/chips-cat.js?v=16"></script>
+<script src="assets/js/chips-cat.js?v=17"></script>
 <script src="assets/js/catpage.js?v=1"></script>
 <script src="assets/js/asistente-ia.js?v=18" defer></script>
 <script>
@@ -975,9 +1066,10 @@
   document.addEventListener('click',function(e){
     var a=e.target.closest('a[href^="#"]');if(!a)return;
     var h=a.getAttribute('href').replace('#',''),
-    m={top:'inicio',catalogo:'catalogo',cotizador:'cotizador',tecnica:'tecnica',academy:'academy',
+    m={top:'inicio',catalogo:'catalogo',marcas:'marcas',cotizador:'cotizador',tecnica:'tecnica',academy:'academy',
        'lista-precios':'lista-precios',preguntas:'preguntas',ubicacion:'ubicacion',contacto:'ubicacion',categorias:'catalogo'};
-    if(m[h]){e.preventDefault();go(m[h])}
+    // en la página de una marca, lo que no es el catálogo lleva a la tienda (base href="/")
+    if(m[h]&&!(document.body.dataset.marca!=null&&m[h]!=='catalogo')){e.preventDefault();go(m[h])}
   });
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-ir-q]');if(!b)return;e.preventDefault();go('catalogo');
@@ -989,7 +1081,7 @@
   });
   function fromHash(){
     var h=location.hash.replace('#',''),
-    m={'':'inicio',top:'inicio',catalogo:'catalogo',cotizador:'cotizador',tecnica:'tecnica',academy:'academy',
+    m={'':'inicio',top:'inicio',catalogo:'catalogo',marcas:'marcas',cotizador:'cotizador',tecnica:'tecnica',academy:'academy',
        'lista-precios':'lista-precios',preguntas:'preguntas',ubicacion:'ubicacion',contacto:'ubicacion'};
     go(m[h]||'inicio',false);
   }

@@ -11,7 +11,10 @@
   function llenarConteos() {
     var c = contarPorCat(), total = prods().length;
     var el = document.getElementById('cnt-todo'); if (el) el.textContent = total;
-    document.querySelectorAll('[data-cnt]').forEach(function (s) { s.textContent = c[s.dataset.cnt] || 0; });
+    document.querySelectorAll('[data-cnt]').forEach(function (s) {
+      s.textContent = c[s.dataset.cnt] || 0;
+      var chip = s.closest('.ef-cat-chip'); if (chip) chip.hidden = !c[s.dataset.cnt]; // categoría sin productos (p. ej. en la página de una marca): no se muestra
+    });
   }
 
   var catActiva = '', subActiva = '';

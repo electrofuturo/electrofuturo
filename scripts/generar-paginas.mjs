@@ -69,6 +69,14 @@ const CAT_GUIA = {
 };
 
 // ---------- piezas comunes ----------
+// Marcas aliadas (scripts/marcas.json): logo, colores y los nombres de marca del catálogo que agrupa cada una
+const MARCAS = JSON.parse(fs.readFileSync(path.join(RAIZ, 'scripts/marcas.json'), 'utf8')).map(m => {
+  const ps = PRODUCTOS.filter(p => m.catalogo.includes(p.marca));
+  const cats = ps.reduce((a, p) => (a[p.categoria] = (a[p.categoria] || 0) + 1, a), {});
+  return { ...m, n: ps.length, cats: Object.keys(cats).sort((a, b) => cats[b] - cats[a]) };
+}).sort((a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre, 'es'));
+const urlMarca = m => `/marcas/${m.slug}`;
+const paginaDeMarca = nombre => MARCAS.find(m => m.n && m.catalogo.includes(nombre));
 const waLink = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
 const CATS = [...new Set(PRODUCTOS.map(p => p.categoria))];
 
@@ -208,7 +216,7 @@ ${migas(ruta)}
   <div class="ficha-info">
     <p class="ficha-cat"><a href="${urlCat(cat)}">${esc(cat)}</a> · ${esc(p.subcategoria)}</p>
     <h1>${esc(p.nombre)}</h1>
-    <p class="ficha-meta">${p.marca && p.marca !== 'Genérico' ? `Marca <b>${esc(p.marca)}</b> · ` : ''}Código <b>${esc(p.sku)}</b></p>
+    <p class="ficha-meta">${p.marca && p.marca !== 'Genérico' ? `Marca <b>${paginaDeMarca(p.marca) ? `<a href="${urlMarca(paginaDeMarca(p.marca))}">${esc(p.marca)}</a>` : esc(p.marca)}</b> · ` : ''}Código <b>${esc(p.sku)}</b></p>
     <p class="ficha-precio">${p.precio ? pesos(p.precio) + ' <small>COP</small>' : 'Consultar precio'}</p>
     ${p.agotado ? '<p class="ficha-agotado">Agotado por ahora</p>' : ''}
     <div class="ficha-cta">
@@ -361,6 +369,61 @@ fs.writeFileSync(path.join(RAIZ, 'mayoristas.html'), cabeza({ titulo: `Portal de
 ` + pie());
 
 
+// Marcas aliadas: tarjetas en la pestaña «Marcas» de index.html y una página por marca (/marcas/<slug>).
+// La página es una copia de index.html con <base href="/">, sin el hero y con el catálogo filtrado a la marca
+// (app.js lee <body data-marca>): correr este script cada vez que cambie index.html.
+const fIndex = path.join(RAIZ, 'index.html');
+const MARCADORES = /(<!-- MARCAS:INICIO[^>]*-->)[\s\S]*?(<!-- MARCAS:FIN -->)/;
+let INDEX = fs.readFileSync(fIndex, 'utf8');
+if (!MARCADORES.test(INDEX)) throw new Error('index.html sin los marcadores MARCAS:INICIO / MARCAS:FIN');
+const tarjetasMarcas = `    <div class="marcas-grid">
+${MARCAS.map(m => `      <a class="marca-card" href="${urlMarca(m)}" style="--m-acento:${m.acento}">
+        <span class="marca-card-logo" style="background:${m.fondo}"><img src="${m.logo.slice(1)}" alt="${esc(m.nombre)}" width="${m.ancho}" height="${m.alto}" loading="lazy" decoding="async"></span>
+        <span class="marca-card-pie"><b>${esc(m.nombre)}</b><small>${m.n ? `${m.n} producto${m.n === 1 ? '' : 's'}` : 'Muy pronto'}</small></span>
+      </a>`).join('\n')}
+    </div>`;
+INDEX = INDEX.replace(MARCADORES, (_, a, b) => `${a}\n${tarjetasMarcas}\n${b}`);
+fs.writeFileSync(fIndex, INDEX);
+const cambia = (h, re, val) => { if (!re.test(h)) throw new Error('index.html cambió: no encuentro ' + re); return h.replace(re, () => val); };
+const dMarcas = limpiar('marcas');
+for (const m of MARCAS) {
+  const titulo = `${m.nombre} en Ibagué | Marcas aliadas | ${MARCA}`;
+  const desc = m.n
+    ? recorta(`Productos ${m.nombre} en Electrofuturo, Ibagué: ${m.cats.slice(0, 3).join(', ').toLowerCase()}. Arma tu pedido y envíalo por WhatsApp.`, 158)
+    : `${m.nombre}, marca aliada de Electrofuturo en Ibagué. Pregúntanos por WhatsApp qué productos ${m.nombre} tenemos disponibles.`;
+  const portada = `
+<section class="marca-portada" style="--m-acento:${m.acento}">
+  <div class="wrap marca-portada-in">
+    <div class="marca-portada-txt">
+      <a class="marca-volver" href="/#marcas">← Todas las marcas</a>
+      <p class="eyebrow">Marca aliada</p>
+      <h1>${esc(m.nombre)}</h1>
+      <p>${m.n ? `Los productos ${esc(m.nombre)} que tenemos en Electrofuturo, organizados por categoría. Agrégalos al pedido y envíalo por WhatsApp.`
+        : `Muy pronto vas a encontrar aquí los productos ${esc(m.nombre)}. Mientras tanto, escríbenos y te contamos qué tenemos disponible.`}</p>
+      ${m.n ? `<div class="marca-datos"><span><b>${m.n}</b> producto${m.n === 1 ? '' : 's'}</span><span><b>${m.cats.length}</b> categoría${m.cats.length === 1 ? '' : 's'}</span></div>`
+        : '<a class="btn btn-wa" href="#" data-wa target="_blank" rel="noopener">Preguntar por WhatsApp</a>'}
+    </div>
+    <div class="marca-logo" style="background:${m.fondo}"><img src="${m.logo}" alt="Logo de ${esc(m.nombre)}" width="${m.ancho}" height="${m.alto}" fetchpriority="high"></div>
+  </div>
+</section>`;
+  let h = INDEX.replace(MARCADORES, '');
+  h = cambia(h, /^<!--[\s\S]*?-->\s*/, `<!-- Generado por scripts/generar-paginas.mjs a partir de index.html: no editar a mano. -->\n`);
+  h = cambia(h, /<head>/, '<head>\n<base href="/">');
+  h = cambia(h, /<title>[^<]*<\/title>/, `<title>${esc(titulo)}</title>`);
+  h = cambia(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">${m.n ? '' : '\n<meta name="robots" content="noindex, follow">'}`);
+  h = cambia(h, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITIO}${urlMarca(m)}">`);
+  h = cambia(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(titulo)}">`);
+  h = cambia(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`);
+  h = cambia(h, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${SITIO}${urlMarca(m)}">`);
+  h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, '');
+  h = h.replace(/<link rel="preload" as="image" href="assets\/img\/hero[^>]*>\n?/g, '');
+  h = cambia(h, /<header class="hero-v"[\s\S]*?<\/header>\n?/, ''); // sin hero no se cargan sus 190 cuadros
+  h = cambia(h, /<body>/, `<body class="modo-marca${m.n ? '' : ' marca-vacia'}" data-marca="${esc(m.catalogo.join('|'))}">`);
+  h = cambia(h, /<div class="ef-tab" data-tab="catalogo">/, `<div class="ef-tab" data-tab="catalogo">${portada}`);
+  if ((h.match(/<h1[\s>]/g) || []).length !== 1) throw new Error(`/marcas/${m.slug}: debe tener un solo h1`);
+  fs.writeFileSync(path.join(dMarcas, m.slug + '.html'), h);
+}
+
 // Redirecciones 301: si un producto cambia de URL (por ejemplo, al editar su nombre), la vieja apunta a la nueva
 const fUrls = path.join(RAIZ, 'scripts/urls-producto.json');
 const previas = fs.existsSync(fUrls) ? JSON.parse(fs.readFileSync(fUrls, 'utf8')) : {};
@@ -380,7 +443,7 @@ fs.writeFileSync(fUrls, JSON.stringify({ ...previas, ...actuales }, null, 1) + '
 
 // Sitemap
 const porUrl = Object.fromEntries(PRODUCTOS.map(p => [urlProd(p), p]));
-const urls = [['/', '1.0'], ...CATS.map(c => [urlCat(c), '0.8']), ...PRODUCTOS.map(p => [urlProd(p), '0.6']), ...LEGAL.map(l => ['/legal/' + l.slug, '0.3'])];
+const urls = [['/', '1.0'], ...CATS.map(c => [urlCat(c), '0.8']), ...PRODUCTOS.map(p => [urlProd(p), '0.6']), ...LEGAL.map(l => ['/legal/' + l.slug, '0.3']), ...MARCAS.filter(m => m.n).map(m => [urlMarca(m), '0.7'])];
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(([u, pr]) => {
@@ -393,4 +456,4 @@ ${urls.map(([u, pr]) => {
 // Autocomprobación: URLs únicas y cada página con un solo h1
 const todas = urls.map(u => u[0]);
 if (new Set(todas).size !== todas.length) throw new Error('URL repetida en el sitemap');
-console.log(`Listo: ${CATS.length} categorías, ${PRODUCTOS.length} productos, ${urls.length} URL en el sitemap, ${redir.length} redirecciones.`);
+console.log(`Listo: ${CATS.length} categorías, ${MARCAS.length} marcas, ${PRODUCTOS.length} productos, ${urls.length} URL en el sitemap, ${redir.length} redirecciones.`);

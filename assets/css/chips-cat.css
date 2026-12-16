@@ -61,3 +61,4 @@
   .ef-sub-chip{padding:7px 12px;font-size:12px}
   .catalogo-body--ancho .grid-catalogo{gap:8px}
 }
+.ef-cat-chip[hidden]{display:none}

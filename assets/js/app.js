@@ -10,6 +10,11 @@ const REV = (() => {
   try { const c = (new URLSearchParams(location.search).get('rev') || '').toLowerCase(); return /^[a-z0-9]{10,16}$/.test(c) ? { codigo: c, datos: null } : null; }
   catch (e) { return null; }
 })();
+/* Página de una marca aliada (/marcas/<marca>, la genera scripts/generar-paginas.mjs):
+   <body data-marca="Movisun"> deja en el catálogo solo esa marca; categorías, chips y conteos salen de ahí. */
+const MARCA = document.body.dataset.marca != null ? document.body.dataset.marca.split('|') : null;
+const deLaMarca = l => MARCA ? l.filter(p => MARCA.includes(p.marca)) : l;
+if (MARCA && Array.isArray(window.EF_PRODUCTOS)) window.EF_PRODUCTOS = deLaMarca(window.EF_PRODUCTOS);
 const CLAVE_PEDIDO = REV ? 'ef_pedido_rev_' + REV.codigo : 'ef_pedido';   // cada catálogo tiene su propio carrito
 async function supaRpc(fn, args) {
   const r = await fetch(`${SUPA_TIENDA.url}/rest/v1/rpc/${fn}`, { method: 'POST',
@@ -48,7 +53,7 @@ async function cargarProductos() {
         { headers: { apikey: key, Authorization: 'Bearer ' + key } });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
-      if (Array.isArray(d) && d.length) { EF.productos = d; EF.fuente = 'supabase'; return marcarFuente(); }
+      if (Array.isArray(d) && d.length) { EF.productos = deLaMarca(d); EF.fuente = 'supabase'; return marcarFuente(); }
       throw new Error('Tabla vacía');
     } catch (e) { console.warn('Supabase no disponible:', e.message); }
   }
@@ -58,7 +63,7 @@ async function cargarProductos() {
     try {
       const r = await fetch('assets/data/productos.json', { cache: 'default' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      EF.productos = await r.json();
+      EF.productos = deLaMarca(await r.json());
     } catch (e) {
       console.error('No se pudo cargar el catálogo:', e.message);
       EF.productos = [];

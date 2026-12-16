@@ -6,9 +6,13 @@
   "logo": "/assets/img/marcas/movix.webp",
   "fondo": "#0a0a0a",
   "oscuro": true,
-  "acento": "#249ce4",
   "ancho": 720,
-  "alto": 303
+  "alto": 303,
+  "colores": [
+   "#1a8fe0",
+   "#0d2a52",
+   "#8bd23f"
+  ]
  },
  {
   "slug": "igoma",
@@ -19,9 +23,13 @@
   "logo": "/assets/img/marcas/igoma.webp",
   "fondo": "#000000",
   "oscuro": true,
-  "acento": "#0c9ce4",
   "ancho": 720,
-  "alto": 274
+  "alto": 274,
+  "colores": [
+   "#0e9fd8",
+   "#0a5f8a",
+   "#38c6f0"
+  ]
  },
  {
   "slug": "mobulaa",
@@ -32,9 +40,13 @@
   "logo": "/assets/img/marcas/mobulaa.webp",
   "fondo": "#ffffff",
   "oscuro": false,
-  "acento": "#13a8c4",
   "ancho": 589,
-  "alto": 242
+  "alto": 242,
+  "colores": [
+   "#1a1a1a",
+   "#5a5a5a",
+   "#a8a8a8"
+  ]
  },
  {
   "slug": "honor",
@@ -43,9 +55,13 @@
   "logo": "/assets/img/marcas/honor.webp",
   "fondo": "#000000",
   "oscuro": true,
-  "acento": "#0cb4fc",
   "ancho": 720,
-  "alto": 236
+  "alto": 236,
+  "colores": [
+   "#5a5cf0",
+   "#c03cf5",
+   "#14d7f2"
+  ]
  },
  {
   "slug": "movisun",
@@ -56,9 +72,13 @@
   "logo": "/assets/img/marcas/movisun.webp",
   "fondo": "#26316f",
   "oscuro": true,
-  "acento": "#4a62c8",
   "ancho": 348,
-  "alto": 269
+  "alto": 269,
+  "colores": [
+   "#2b3a8c",
+   "#4a62c8",
+   "#7d93f0"
+  ]
  },
  {
   "slug": "ldnio",
@@ -69,9 +89,13 @@
   "logo": "/assets/img/marcas/ldnio.webp",
   "fondo": "#ffffff",
   "oscuro": false,
-  "acento": "#e46c24",
   "ancho": 344,
-  "alto": 125
+  "alto": 125,
+  "colores": [
+   "#d9561a",
+   "#f08a3c",
+   "#ffb27a"
+  ]
  },
  {
   "slug": "xiaomi",
@@ -82,9 +106,13 @@
   "logo": "/assets/img/marcas/xiaomi.webp",
   "fondo": "#000000",
   "oscuro": true,
-  "acento": "#fc6c0c",
   "ancho": 720,
-  "alto": 281
+  "alto": 281,
+  "colores": [
+   "#ff6900",
+   "#ff9a3d",
+   "#c24a00"
+  ]
  },
  {
   "slug": "rf4",
@@ -93,9 +121,13 @@
   "logo": "/assets/img/marcas/rf4.webp",
   "fondo": "#000000",
   "oscuro": true,
-  "acento": "#0c6c6c",
   "ancho": 572,
-  "alto": 346
+  "alto": 346,
+  "colores": [
+   "#137468",
+   "#3fa89a",
+   "#0b4a43"
+  ]
  },
  {
   "slug": "mecanico",
@@ -104,9 +136,13 @@
   "logo": "/assets/img/marcas/mecanico.webp",
   "fondo": "#ffffff",
   "oscuro": false,
-  "acento": "#0c249c",
   "ancho": 552,
-  "alto": 480
+  "alto": 480,
+  "colores": [
+   "#1b3a9c",
+   "#4f74d6",
+   "#0f2366"
+  ]
  },
  {
   "slug": "publifuturo",
@@ -115,9 +151,13 @@
   "logo": "/assets/img/marcas/publifuturo.webp",
   "fondo": "#fefefe",
   "oscuro": false,
-  "acento": "#0c3ccc",
   "ancho": 720,
-  "alto": 224
+  "alto": 224,
+  "colores": [
+   "#1d3fd6",
+   "#5d7cf0",
+   "#0d1a4a"
+  ]
  },
  {
   "slug": "allicase",
@@ -128,9 +168,13 @@
   "logo": "/assets/img/marcas/allicase.webp",
   "fondo": "#000000",
   "oscuro": true,
-  "acento": "#e40c84",
   "ancho": 555,
-  "alto": 480
+  "alto": 480,
+  "colores": [
+   "#e6178a",
+   "#8a1050",
+   "#ff6cbd"
+  ]
  },
  {
   "slug": "ezviz",
@@ -141,9 +185,13 @@
   "logo": "/assets/img/marcas/ezviz.webp",
   "fondo": "#ffffff",
   "oscuro": false,
-  "acento": "#cc246c",
   "ancho": 344,
-  "alto": 129
+  "alto": 129,
+  "colores": [
+   "#2a8fd0",
+   "#d6336f",
+   "#8fb52c"
+  ]
  },
  {
   "slug": "1hora",
@@ -154,9 +202,13 @@
   "logo": "/assets/img/marcas/1hora.webp",
   "fondo": "#000000",
   "oscuro": true,
-  "acento": "#0c9ce4",
   "ancho": 720,
-  "alto": 262
+  "alto": 262,
+  "colores": [
+   "#1088cc",
+   "#d6262b",
+   "#3fb4f0"
+  ]
  },
  {
   "slug": "onedigital",
@@ -165,9 +217,13 @@
   "logo": "/assets/img/marcas/onedigital.webp",
   "fondo": "#000000",
   "oscuro": true,
-  "acento": "#84cc3c",
   "ancho": 720,
-  "alto": 228
+  "alto": 228,
+  "colores": [
+   "#5cb53a",
+   "#9ee070",
+   "#2f6b1c"
+  ]
  },
  {
   "slug": "cubot",
@@ -176,9 +232,13 @@
   "logo": "/assets/img/marcas/cubot.webp",
   "fondo": "#000000",
   "oscuro": true,
-  "acento": "#0c9ce4",
   "ancho": 632,
-  "alto": 186
+  "alto": 186,
+  "colores": [
+   "#0ea2e6",
+   "#0a6aa8",
+   "#4fd0ff"
+  ]
  },
  {
   "slug": "innovall",
@@ -187,9 +247,13 @@
   "logo": "/assets/img/marcas/innovall.webp",
   "fondo": "#ffffff",
   "oscuro": false,
-  "acento": "#fce40c",
   "ancho": 720,
-  "alto": 392
+  "alto": 392,
+  "colores": [
+   "#1f2f8f",
+   "#e3141c",
+   "#f7e017"
+  ]
  },
  {
   "slug": "g-tide",
@@ -200,9 +264,13 @@
   "logo": "/assets/img/marcas/g-tide.webp",
   "fondo": "#ffffff",
   "oscuro": false,
-  "acento": "#0c9ce4",
   "ancho": 720,
-  "alto": 263
+  "alto": 263,
+  "colores": [
+   "#1689c8",
+   "#3fbde0",
+   "#0b5d96"
+  ]
  },
  {
   "slug": "ubu",
@@ -213,8 +281,12 @@
   "logo": "/assets/img/marcas/ubu.webp",
   "fondo": "#ffffff",
   "oscuro": false,
-  "acento": "#3cb4cc",
   "ancho": 439,
-  "alto": 242
+  "alto": 242,
+  "colores": [
+   "#2ea8bd",
+   "#5a5a5a",
+   "#7fd3df"
+  ]
  }
 ]

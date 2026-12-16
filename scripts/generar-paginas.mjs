@@ -76,6 +76,21 @@ const MARCAS = JSON.parse(fs.readFileSync(path.join(RAIZ, 'scripts/marcas.json')
   return { ...m, n: ps.length, cats: Object.keys(cats).sort((a, b) => cats[b] - cats[a]) };
 }).sort((a, b) => b.n - a.n || a.nombre.localeCompare(b.nombre, 'es'));
 const urlMarca = m => `/marcas/${m.slug}`;
+// Colores de cada marca → variables CSS. --m-ui lleva texto blanco encima (contraste ≥ 4.5), --m-ui2 ≥ 3.
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const hex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+const mezcla = (a, b, t) => hex(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t));
+const lumi = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const contraBlanco = h => 1.05 / (lumi(h) + .05);
+const oscurecer = (h, min) => { let c = h; for (let i = 0; i < 40 && contraBlanco(c) < min; i++) c = mezcla(c, '#000000', .06); return c; };
+const rgba = (h, a) => `rgba(${rgb(h).join(',')},${a})`;
+const oscuroMarca = m => mezcla(m.colores[0], '#05070a', .8);
+const varsMarca = m => {
+  const [c1, c2, c3] = m.colores;
+  return [['--m1', c1], ['--m2', c2], ['--m3', c3], ['--m-ui', oscurecer(c1, 4.5)], ['--m-ui2', oscurecer(c1, 3)],
+    ['--m-oscuro', oscuroMarca(m)], ['--m-medio', mezcla(c1, '#05070a', .3)], ['--m-tinte', mezcla(c1, '#ffffff', .93)],
+    ['--m-humo', rgba(c1, .16)], ['--m-glow2', rgba(c2, .7)], ['--m-glow3', rgba(c3, .5)]].map(([k, v]) => `${k}:${v}`).join(';');
+};
 const paginaDeMarca = nombre => MARCAS.find(m => m.n && m.catalogo.includes(nombre));
 const waLink = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
 const CATS = [...new Set(PRODUCTOS.map(p => p.categoria))];
@@ -377,7 +392,7 @@ const MARCADORES = /(<!-- MARCAS:INICIO[^>]*-->)[\s\S]*?(<!-- MARCAS:FIN -->)/;
 let INDEX = fs.readFileSync(fIndex, 'utf8');
 if (!MARCADORES.test(INDEX)) throw new Error('index.html sin los marcadores MARCAS:INICIO / MARCAS:FIN');
 const tarjetasMarcas = `    <div class="marcas-grid">
-${MARCAS.map(m => `      <a class="marca-card" href="${urlMarca(m)}" style="--m-acento:${m.acento}">
+${MARCAS.map(m => `      <a class="marca-card" href="${urlMarca(m)}" style="${varsMarca(m)}">
         <span class="marca-card-logo" style="background:${m.fondo}"><img src="${m.logo.slice(1)}" alt="${esc(m.nombre)}" width="${m.ancho}" height="${m.alto}" loading="lazy" decoding="async"></span>
         <span class="marca-card-pie"><b>${esc(m.nombre)}</b><small>${m.n ? `${m.n} producto${m.n === 1 ? '' : 's'}` : 'Muy pronto'}</small></span>
       </a>`).join('\n')}
@@ -392,7 +407,7 @@ for (const m of MARCAS) {
     ? recorta(`Productos ${m.nombre} en Electrofuturo, Ibagué: ${m.cats.slice(0, 3).join(', ').toLowerCase()}. Arma tu pedido y envíalo por WhatsApp.`, 158)
     : `${m.nombre}, marca aliada de Electrofuturo en Ibagué. Pregúntanos por WhatsApp qué productos ${m.nombre} tenemos disponibles.`;
   const portada = `
-<section class="marca-portada" style="--m-acento:${m.acento}">
+<section class="marca-portada">
   <div class="wrap marca-portada-in">
     <div class="marca-portada-txt">
       <a class="marca-volver" href="/#marcas">← Todas las marcas</a>
@@ -418,7 +433,8 @@ for (const m of MARCAS) {
   h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n?/g, '');
   h = h.replace(/<link rel="preload" as="image" href="assets\/img\/hero[^>]*>\n?/g, '');
   h = cambia(h, /<header class="hero-v"[\s\S]*?<\/header>\n?/, ''); // sin hero no se cargan sus 190 cuadros
-  h = cambia(h, /<body>/, `<body class="modo-marca${m.n ? '' : ' marca-vacia'}" data-marca="${esc(m.catalogo.join('|'))}">`);
+  h = cambia(h, /<body>/, `<body class="modo-marca${m.n ? '' : ' marca-vacia'}" data-marca="${esc(m.catalogo.join('|'))}" style="${varsMarca(m)}">`);
+  h = cambia(h, /<meta name="theme-color" content="[^"]*">/, `<meta name="theme-color" content="${oscuroMarca(m)}">`);
   h = cambia(h, /<div class="ef-tab" data-tab="catalogo">/, `<div class="ef-tab" data-tab="catalogo">${portada}`);
   if ((h.match(/<h1[\s>]/g) || []).length !== 1) throw new Error(`/marcas/${m.slug}: debe tener un solo h1`);
   fs.writeFileSync(path.join(dMarcas, m.slug + '.html'), h);

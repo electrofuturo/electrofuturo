@@ -1277,33 +1277,56 @@ body.modo-rev .ef-tab[data-tab="catalogo"] section:not(#catalogo){display:none!i
 body.rev-inactivo .ef-tab[data-tab="catalogo"] > :not(.rev-inactivo-msj),body.rev-inactivo #abrir-pedido,body.rev-inactivo .nav-wa,body.rev-inactivo .flotantes,body.rev-inactivo #carrito-flotante{display:none!important}
 .prod-precio.nd{color:var(--gris);font-weight:500;font-size:.8rem;font-family:inherit}
 #pedido.abierto ~ .flotantes,#pedido.abierto ~ .efa-root{display:none}
-/* ===== Marcas aliadas: tarjetas (pestaña «Marcas») ===== */
+/* ===== Marcas aliadas: tarjetas (pestaña «Marcas») =====
+   Cada tarjeta y cada página de marca traen sus colores en variables (--m1..--m3, --m-ui, …): las pone scripts/generar-paginas.mjs */
 .marcas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;margin-top:8px}
-.marca-card{display:flex;flex-direction:column;border-radius:var(--r-lg);background:var(--blanco);border:1px solid var(--linea);overflow:hidden;color:var(--tinta);text-decoration:none;box-shadow:var(--sombra);transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.marca-card{position:relative;display:flex;flex-direction:column;border-radius:var(--r-lg);background:var(--blanco);border:1px solid var(--linea);overflow:hidden;color:var(--tinta);text-decoration:none;box-shadow:var(--sombra);transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease)}
 .marca-card-logo{position:relative;display:block;aspect-ratio:16/10}
 .marca-card-logo img{position:absolute;inset:12% 10%;width:80%;height:76%;object-fit:contain}
-.marca-card-pie{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 14px;border-top:1px solid var(--linea)}
-.marca-card-pie b{font-family:var(--display);font-size:.98rem}
+.marca-card-pie{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:13px 14px 12px;
+  background:linear-gradient(90deg,var(--m1),var(--m2),var(--m3)) top/100% 3px no-repeat,linear-gradient(180deg,var(--m-tinte),var(--blanco) 70%)}
+.marca-card-pie b{font-family:var(--display);font-size:.98rem;color:var(--m-ui)}
 .marca-card-pie small{color:var(--gris);font-size:.76rem;white-space:nowrap}
-.marca-card:hover,.marca-card:focus-visible{transform:translateY(-4px);box-shadow:0 18px 40px -14px var(--m-acento),var(--sombra)}
-.marca-card:focus-visible{outline:2px solid var(--m-acento);outline-offset:3px}
+.marca-card:hover,.marca-card:focus-visible{transform:translateY(-4px);border-color:var(--m-humo);box-shadow:0 20px 44px -16px var(--m-glow2),var(--sombra)}
+.marca-card:focus-visible{outline:2px solid var(--m-ui2);outline-offset:3px}
 /* ===== Página de una marca (/marcas/<marca>) ===== */
-.marca-portada{position:relative;isolation:isolate;overflow:hidden;background:var(--carbon);color:var(--blanco);padding:64px 0 60px}
-.marca-portada::before{content:"";position:absolute;z-index:-1;right:-15%;top:-30%;width:75vmax;height:75vmax;border-radius:50%;background:radial-gradient(closest-side,var(--m-acento),transparent);opacity:.32}
-.marca-portada::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--m-acento),transparent);opacity:.6}
+body.modo-marca{--cian:var(--m-ui2);--cian-hondo:var(--m-ui);--cian-brisa:var(--m-tinte);--cian-humo:var(--m-humo);
+  --ef-cian:var(--m-ui);--ef-cian-claro:var(--m-ui2);--ef-grad:linear-gradient(135deg,var(--m-ui2),var(--m-ui));
+  --ef-glow:0 14px 44px var(--m-humo);--glass-borde-cian:var(--m-humo);--sombra-cian:0 14px 38px var(--m-humo)}
+.marca-portada{position:relative;isolation:isolate;overflow:hidden;color:var(--blanco);padding:64px 0 64px;
+  background:
+    radial-gradient(55% 85% at 90% 10%,var(--m-glow2),transparent 70%),
+    radial-gradient(45% 70% at 78% 105%,var(--m-glow3),transparent 70%),
+    linear-gradient(120deg,var(--m-oscuro) 0%,var(--m-oscuro) 38%,var(--m-medio) 100%)}
+/* trama diagonal muy tenue y la franja de la marca abajo */
+.marca-portada::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 1px,transparent 1px 26px);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%);mask-image:linear-gradient(90deg,transparent 0,#000 45%)}
+.marca-portada::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,var(--m1),var(--m2),var(--m3))}
 .marca-portada-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,64px);align-items:center}
-.marca-portada .eyebrow{color:var(--cian)}
+.marca-portada .eyebrow{color:rgba(255,255,255,.72)}
+.marca-portada .eyebrow::before{background:linear-gradient(90deg,var(--m2),var(--m3))}
 .marca-portada h1{font-family:var(--display);font-size:clamp(2.6rem,7vw,5rem);line-height:.95;letter-spacing:-.02em;margin:.15em 0 .35em;color:var(--blanco)}
-.marca-portada-txt>p:not(.eyebrow){color:rgba(255,255,255,.76);max-width:48ch;line-height:1.6;margin:0 0 22px}
-.marca-volver{display:inline-block;margin-bottom:18px;color:rgba(255,255,255,.7);font-size:.85rem;text-decoration:none}
+.marca-portada-txt>p:not(.eyebrow){color:rgba(255,255,255,.8);max-width:48ch;line-height:1.6;margin:0 0 22px}
+.marca-volver{display:inline-block;margin-bottom:18px;color:rgba(255,255,255,.72);font-size:.85rem;text-decoration:none}
 .marca-volver:hover{color:var(--blanco)}
 .marca-datos{display:flex;gap:10px;flex-wrap:wrap}
-.marca-datos span{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:999px;padding:8px 14px;font-size:.84rem;color:rgba(255,255,255,.8)}
+.marca-datos span{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);border-radius:999px;padding:8px 14px;font-size:.84rem;color:rgba(255,255,255,.82);backdrop-filter:blur(6px)}
 .marca-datos b{color:var(--blanco);font-family:var(--mono)}
-.marca-logo{position:relative;aspect-ratio:16/10;border-radius:var(--r-xl);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 90px -30px var(--m-acento)}
+.marca-logo{position:relative;aspect-ratio:16/10;border-radius:var(--r-xl);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 40px 90px -30px var(--m-glow2),0 18px 40px -24px rgba(0,0,0,.6)}
 .marca-logo img{position:absolute;inset:10%;width:80%;height:80%;object-fit:contain}
+/* El catálogo de la marca: un tinte suave de su color arriba, y sus colores en chips, botones y tarjetas */
+body.modo-marca .ef-tab[data-tab="catalogo"]{background:linear-gradient(180deg,var(--m-tinte) 0,rgba(255,255,255,0) 560px)}
+body.modo-marca .ef-cat-chip:hover{border-color:var(--m-ui2);background:var(--m-tinte);box-shadow:0 4px 14px var(--m-humo)}
+body.modo-marca .ef-cat-chip--activa,body.modo-marca .ef-cat-chip--activa:hover{background:linear-gradient(135deg,var(--m-ui2),var(--m-ui));border-color:transparent;box-shadow:0 8px 24px var(--m-humo)}
+body.modo-marca .ef-sub-chip:hover{border-color:var(--m-ui2);color:var(--m-ui);background:var(--m-tinte)}
+body.modo-marca .prod::before{background:linear-gradient(90deg,var(--m1),var(--m2),var(--m3));height:3px}
+body.modo-marca .prod .marca-p{color:var(--m-ui)}
 @media (max-width:760px){
-  .marca-portada{padding:28px 0 36px}
+  .marca-portada{padding:28px 0 40px;background:
+    radial-gradient(90% 55% at 50% 0%,var(--m-glow2),transparent 75%),
+    radial-gradient(70% 40% at 100% 100%,var(--m-glow3),transparent 75%),
+    linear-gradient(180deg,var(--m-medio) 0%,var(--m-oscuro) 55%)}
+  .marca-portada::before{-webkit-mask-image:linear-gradient(180deg,#000,transparent 60%);mask-image:linear-gradient(180deg,#000,transparent 60%)}
   .marca-portada-in{grid-template-columns:1fr}
   .marca-logo{order:-1;aspect-ratio:2/1}
   .marcas-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -1315,3 +1338,9 @@ body.modo-marca .cat-header h2,body.modo-marca .cat-header .wrap>p{display:none!
 body.modo-marca .ef-tab{display:none!important}
 body.modo-marca .ef-tab[data-tab="catalogo"]{display:block!important}
 body.marca-vacia .ef-tab[data-tab="catalogo"]>:not(.marca-portada){display:none!important}
+/* catpage.js oculta las pestañas con style="display:none" al abrir una categoría: respetarlo en marca y revendedor */
+body.modo-marca .ef-tab[data-tab="catalogo"][style*="none"],body.modo-rev .ef-tab[data-tab="catalogo"][style*="none"]{display:none!important}
+body.modo-marca .catpage-hero::before{background:linear-gradient(120deg,color-mix(in srgb,var(--m-oscuro) 90%,transparent),color-mix(in srgb,var(--m-medio) 72%,transparent))}
+body.modo-marca .catpage-hero::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:linear-gradient(90deg,var(--m1),var(--m2),var(--m3))}
+body.modo-marca .catpage-sub:hover,body.modo-marca .catpage-sub.on{border-color:var(--m-ui2);box-shadow:0 10px 26px var(--m-humo)}
+body.modo-marca .catpage-sub.on{background:var(--m-tinte)}

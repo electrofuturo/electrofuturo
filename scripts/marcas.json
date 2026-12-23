@@ -20,11 +20,11 @@
   "catalogo": [
    "Igoma"
   ],
-  "logo": "/assets/img/marcas/igoma.webp",
-  "fondo": "#000000",
-  "oscuro": true,
-  "ancho": 720,
-  "alto": 274,
+  "logo": "/assets/img/marcas/igoma.svg",
+  "fondo": "#ffffff",
+  "oscuro": false,
+  "ancho": 798,
+  "alto": 203,
   "colores": [
    "#0e9fd8",
    "#0a5f8a",

@@ -430,7 +430,8 @@ for (const m of MARCAS) {
     <h2>Servicios de ${esc(m.nombre)}</h2>
     <ul class="servicios-grid">
 ${m.servicios.map(s => `      <li><a class="servicio" href="${waServicio(s)}" target="_blank" rel="noopener">
-        <h3>${esc(s.nombre)}</h3>
+        <img src="${s.imagen}" alt="" width="720" height="450" loading="lazy" decoding="async">
+        <h3><span aria-hidden="true">${s.emoji}</span> ${esc(s.nombre)}</h3>
         <p>${esc(s.texto)}</p>
         <span class="servicio-pie"><b>${esc(s.precio)}</b><span>Cotizar →</span></span>
       </a></li>`).join('\n')}

@@ -1341,9 +1341,10 @@ body.marca-vacia .ef-tab[data-tab="catalogo"]>:not(.marca-portada,.marca-servici
 /* Marca que ofrece servicios en vez de productos (scripts/marcas.json → servicios) */
 .marca-servicios h2{margin-bottom:24px}
 .servicios-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
-.servicio{display:flex;flex-direction:column;height:100%;padding:22px;border-radius:var(--r-lg);background:var(--blanco);border:1px solid var(--linea);box-shadow:var(--sombra);color:var(--tinta);text-decoration:none;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+.servicio{display:flex;flex-direction:column;height:100%;padding:0 22px 20px;overflow:hidden;border-radius:var(--r-lg);background:var(--blanco);border:1px solid var(--linea);box-shadow:var(--sombra);color:var(--tinta);text-decoration:none;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
 .servicio:hover{border-color:var(--m-ui2);box-shadow:0 14px 34px var(--m-humo)}
 .servicio:focus-visible{outline:2px solid var(--m-ui2);outline-offset:3px}
+.servicio img{display:block;width:calc(100% + 44px);max-width:none;height:auto;aspect-ratio:16/10;object-fit:cover;margin:0 -22px 18px;background:var(--m-oscuro)}
 .servicio h3{font-size:1.08rem;line-height:1.3;margin:0 0 8px}
 .servicio p{margin:0 0 18px;color:var(--gris);font-size:.92rem;line-height:1.55}
 .servicio-pie{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.88rem}

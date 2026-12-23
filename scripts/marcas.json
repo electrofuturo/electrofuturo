@@ -157,6 +157,55 @@
    "#1d3fd6",
    "#5d7cf0",
    "#0d1a4a"
+  ],
+  "whatsapp": "573128422225",
+  "sitio": "https://www.publifuturo.com/#/servicios",
+  "servicios": [
+   {
+    "nombre": "Desarrollo web",
+    "texto": "Página web, tienda o catálogo virtual y sistemas a la medida, con tu marca.",
+    "precio": "Desde $300.000/mes"
+   },
+   {
+    "nombre": "Sistema contable, administrativo y facturación",
+    "texto": "Punto de venta, inventario, caja, cartera y reportes en un solo lugar.",
+    "precio": "Desde $200.000/mes"
+   },
+   {
+    "nombre": "Verificación de pagos",
+    "texto": "Valida las transferencias, avisa en caja en voz alta y le reporta a gerencia por WhatsApp.",
+    "precio": "Desde $100.000/mes"
+   },
+   {
+    "nombre": "Editor de videos e imágenes automatizado",
+    "texto": "Cortes, subtítulos animados, efectos de sonido y portadas, varios videos a la vez.",
+    "precio": "Desde $200.000/mes"
+   },
+   {
+    "nombre": "Redes sociales",
+    "texto": "Grabación y producción del contenido mensual de tu marca, listo para publicar.",
+    "precio": "Desde $300.000"
+   },
+   {
+    "nombre": "Campañas publicitarias",
+    "texto": "Asesoría, montaje y mantenimiento en Meta Ads, TikTok Ads y Google Ads, además de SEO.",
+    "precio": "Desde $200.000"
+   },
+   {
+    "nombre": "Inteligencia artificial",
+    "texto": "Videos e imágenes con IA, chat con respuesta automática y automatización de procesos.",
+    "precio": "Desde $300.000"
+   },
+   {
+    "nombre": "Campañas masivas",
+    "texto": "Correo, SMS, WhatsApp y llamadas con asistentes virtuales para tu lista de clientes.",
+    "precio": "Desde $2.000.000"
+   },
+   {
+    "nombre": "Asesorías y cursos",
+    "texto": "Marketing digital, IA, campañas, aplicativos web y automatizaciones. Presencial o virtual.",
+    "precio": "Cursos desde $350.000"
+   }
   ]
  },
  {

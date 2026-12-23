@@ -1337,7 +1337,19 @@ body.modo-marca .anuncio,body.modo-marca .nav-pills,body.modo-marca .nav-puntos,
 body.modo-marca .cat-header h2,body.modo-marca .cat-header .wrap>p{display:none!important}
 body.modo-marca .ef-tab{display:none!important}
 body.modo-marca .ef-tab[data-tab="catalogo"]{display:block!important}
-body.marca-vacia .ef-tab[data-tab="catalogo"]>:not(.marca-portada){display:none!important}
+body.marca-vacia .ef-tab[data-tab="catalogo"]>:not(.marca-portada,.marca-servicios){display:none!important}
+/* Marca que ofrece servicios en vez de productos (scripts/marcas.json → servicios) */
+.marca-servicios h2{margin-bottom:24px}
+.servicios-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.servicio{display:flex;flex-direction:column;height:100%;padding:22px;border-radius:var(--r-lg);background:var(--blanco);border:1px solid var(--linea);box-shadow:var(--sombra);color:var(--tinta);text-decoration:none;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+.servicio:hover{border-color:var(--m-ui2);box-shadow:0 14px 34px var(--m-humo)}
+.servicio:focus-visible{outline:2px solid var(--m-ui2);outline-offset:3px}
+.servicio h3{font-size:1.08rem;line-height:1.3;margin:0 0 8px}
+.servicio p{margin:0 0 18px;color:var(--gris);font-size:.92rem;line-height:1.55}
+.servicio-pie{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:.88rem}
+.servicio-pie>span{color:var(--m-ui);font-weight:600;white-space:nowrap}
+.servicios-mas{margin:26px 0 0;display:flex;flex-wrap:wrap;gap:10px 26px}
+.servicios-mas a{color:var(--m-ui);font-weight:600;text-underline-offset:4px;text-decoration:underline}
 /* catpage.js oculta las pestañas con style="display:none" al abrir una categoría: respetarlo en marca y revendedor */
 body.modo-marca .ef-tab[data-tab="catalogo"][style*="none"],body.modo-rev .ef-tab[data-tab="catalogo"][style*="none"]{display:none!important}
 body.modo-marca .catpage-hero::before{background:linear-gradient(120deg,color-mix(in srgb,var(--m-oscuro) 90%,transparent),color-mix(in srgb,var(--m-medio) 72%,transparent))}

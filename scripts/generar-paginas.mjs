@@ -394,7 +394,7 @@ if (!MARCADORES.test(INDEX)) throw new Error('index.html sin los marcadores MARC
 const tarjetasMarcas = `    <div class="marcas-grid">
 ${MARCAS.map(m => `      <a class="marca-card" href="${urlMarca(m)}" style="${varsMarca(m)}">
         <span class="marca-card-logo" style="background:${m.fondo}"><img src="${m.logo.slice(1)}" alt="${esc(m.nombre)}" width="${m.ancho}" height="${m.alto}" loading="lazy" decoding="async"></span>
-        <span class="marca-card-pie"><b>${esc(m.nombre)}</b><small>${m.n ? `${m.n} producto${m.n === 1 ? '' : 's'}` : 'Muy pronto'}</small></span>
+        <span class="marca-card-pie"><b>${esc(m.nombre)}</b><small>${m.n ? `${m.n} producto${m.n === 1 ? '' : 's'}` : m.servicios ? `${m.servicios.length} servicios` : 'Muy pronto'}</small></span>
       </a>`).join('\n')}
     </div>`;
 INDEX = INDEX.replace(MARCADORES, (_, a, b) => `${a}\n${tarjetasMarcas}\n${b}`);
@@ -405,7 +405,9 @@ for (const m of MARCAS) {
   const titulo = `${m.nombre} en Ibagué | Marcas aliadas | ${MARCA}`;
   const desc = m.n
     ? recorta(`Productos ${m.nombre} en Electrofuturo, Ibagué: ${m.cats.slice(0, 3).join(', ').toLowerCase()}. Arma tu pedido y envíalo por WhatsApp.`, 158)
+    : m.servicios ? recorta(`Servicios de ${m.nombre}, marca aliada de Electrofuturo en Ibagué: ${m.servicios.slice(0, 4).map(s => s.nombre.toLowerCase()).join(', ')} y más.`, 158)
     : `${m.nombre}, marca aliada de Electrofuturo en Ibagué. Pregúntanos por WhatsApp qué productos ${m.nombre} tenemos disponibles.`;
+  const waServicio = s => `https://wa.me/${m.whatsapp}?text=${encodeURIComponent(`Hola, los vi en la web de Electrofuturo. Quiero información ${s ? `de *${s.nombre}*` : 'de sus servicios'}.`)}`;
   const portada = `
 <section class="marca-portada">
   <div class="wrap marca-portada-in">
@@ -414,18 +416,33 @@ for (const m of MARCAS) {
       <p class="eyebrow">Marca aliada</p>
       <h1>${esc(m.nombre)}</h1>
       <p>${m.n ? `Los productos ${esc(m.nombre)} que tenemos en Electrofuturo, organizados por categoría. Agrégalos al pedido y envíalo por WhatsApp.`
+        : m.servicios ? `Los servicios de ${esc(m.nombre)} para hacer crecer tu negocio. Elige uno y cotiza directo por WhatsApp.`
         : `Muy pronto vas a encontrar aquí los productos ${esc(m.nombre)}. Mientras tanto, escríbenos y te contamos qué tenemos disponible.`}</p>
       ${m.n ? `<div class="marca-datos"><span><b>${m.n}</b> producto${m.n === 1 ? '' : 's'}</span><span><b>${m.cats.length}</b> categoría${m.cats.length === 1 ? '' : 's'}</span></div>`
+        : m.servicios ? `<a class="btn btn-wa" href="${waServicio()}" target="_blank" rel="noopener">Cotizar por WhatsApp</a>`
         : '<a class="btn btn-wa" href="#" data-wa target="_blank" rel="noopener">Preguntar por WhatsApp</a>'}
     </div>
     <div class="marca-logo" style="background:${m.fondo}"><img src="${m.logo}" alt="Logo de ${esc(m.nombre)}" width="${m.ancho}" height="${m.alto}" fetchpriority="high"></div>
   </div>
-</section>`;
+</section>${!m.servicios ? '' : `
+<section class="marca-servicios seccion">
+  <div class="wrap">
+    <h2>Servicios de ${esc(m.nombre)}</h2>
+    <ul class="servicios-grid">
+${m.servicios.map(s => `      <li><a class="servicio" href="${waServicio(s)}" target="_blank" rel="noopener">
+        <h3>${esc(s.nombre)}</h3>
+        <p>${esc(s.texto)}</p>
+        <span class="servicio-pie"><b>${esc(s.precio)}</b><span>Cotizar →</span></span>
+      </a></li>`).join('\n')}
+    </ul>
+    <p class="servicios-mas"><a href="${m.sitio}" target="_blank" rel="noopener">Ver qué incluye cada servicio</a> <a href="/#academy">Ver los cursos de servicio técnico</a></p>
+  </div>
+</section>`}`;
   let h = INDEX.replace(MARCADORES, '');
   h = cambia(h, /^<!--[\s\S]*?-->\s*/, `<!-- Generado por scripts/generar-paginas.mjs a partir de index.html: no editar a mano. -->\n`);
   h = cambia(h, /<head>/, '<head>\n<base href="/">');
   h = cambia(h, /<title>[^<]*<\/title>/, `<title>${esc(titulo)}</title>`);
-  h = cambia(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">${m.n ? '' : '\n<meta name="robots" content="noindex, follow">'}`);
+  h = cambia(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">${m.n || m.servicios ? '' : '\n<meta name="robots" content="noindex, follow">'}`);
   h = cambia(h, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${SITIO}${urlMarca(m)}">`);
   h = cambia(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(titulo)}">`);
   h = cambia(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`);
@@ -459,7 +476,7 @@ fs.writeFileSync(fUrls, JSON.stringify({ ...previas, ...actuales }, null, 1) + '
 
 // Sitemap
 const porUrl = Object.fromEntries(PRODUCTOS.map(p => [urlProd(p), p]));
-const urls = [['/', '1.0'], ...CATS.map(c => [urlCat(c), '0.8']), ...PRODUCTOS.map(p => [urlProd(p), '0.6']), ...LEGAL.map(l => ['/legal/' + l.slug, '0.3']), ...MARCAS.filter(m => m.n).map(m => [urlMarca(m), '0.7'])];
+const urls = [['/', '1.0'], ...CATS.map(c => [urlCat(c), '0.8']), ...PRODUCTOS.map(p => [urlProd(p), '0.6']), ...LEGAL.map(l => ['/legal/' + l.slug, '0.3']), ...MARCAS.filter(m => m.n || m.servicios).map(m => [urlMarca(m), '0.7'])];
 fs.writeFileSync(path.join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(([u, pr]) => {
